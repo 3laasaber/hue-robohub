@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-27T16:43:34.634Z",
+  "generated_at": "2026-11-28T15:36:35.118Z",
   "failed": [],
   "items": [
     {
@@ -9,16 +9,16 @@
       "source": "بوابة الغد",
       "published": "2026-11-27T12:42:47.000Z",
       "category": "Hackathon Arabic",
-      "score": 85
+      "score": 84
     },
     {
-      "id": "05e3739dc121d2d7f811",
-      "title": "وكالة سرايا : جامعة الزرقاء تحصد المركز الأول في مسابقة Future Health Impact Hackathon - وكالة أنباء سرايا الإخبارية - حرية سقفها السماء",
-      "link": "https://news.google.com/rss/articles/CBMikgNBVV95cUxNNFVjdEVQWlFFWnhoNjAxUm1UM3BjNVhOY1NqRF9CR1NrREptWXAzU3luX1U0WDlNVFR4a2I1a1o0dW5nZHA3dU9uY0ZoZEkzT09nSWxiMkNrUEJfUEJVa21wNkIzclpxY1JlR0xlQmwzVFp3TEN4VGlaYkVjTnpLVERpU0ZvaENzZFYyMTlBcnd3cm1aZjNQZFlPVE1qeWtkaVp2VEZ2TXRXdnVGM055Qzh3cHNfaFhyalpKSGNXOU9QMG9wN2JkNDZnNkgtWUp5dmFfeUVjcFo1S0Nhd0s5NDhVcExGTUFKWFVtVHViMWZ5cDBmaWtTVVdyN1hfUmIyOFZncUo4NVJyU0hKZ18zVGItYWZfVFNMNzVnVlBNekVPelFobDMxSm44TkpkTmdfRXZXcVdiTm1rZDNOZzd1NTZKemJxSUo1eTNrTFdGTE54Z0VldzRLVnBtUjFmMFFTcUNfXzUxNFlWTHBEd25JbDRTT1poS1BTMHhmM210VW0tZk1FZmFob2pKcVJteHhjVXc?oc=5",
-      "source": "وكالة أنباء سرايا الإخبارية - حرية سقفها السماء",
-      "published": "2026-11-26T08:11:00.000Z",
+      "id": "bec667a2dec745e4b617",
+      "title": "جامعة الزرقاء تحصد المركز الأول في مسابقة Future Health Impact Hackathon - وكالة جراسا",
+      "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBra3djM0w3TVJsZWhPbmpEb0lCQWhtSjQza1o3SWppcHJQRjlObzM1dXhYMHNHU0NSMlVzQ0pkY2dVcUEtMUZCbm5USmRBUUFqN1hZ?oc=5",
+      "source": "وكالة جراسا",
+      "published": "2026-11-26T09:19:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 79
+      "score": 78
     },
     {
       "id": "aea4623edc16236db7eb",
@@ -27,7 +27,7 @@
       "source": "صدى البلد",
       "published": "2026-11-24T17:26:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 78
+      "score": 77
     },
     {
       "id": "e87740dc82f7b47948f5",
@@ -36,7 +36,7 @@
       "source": "بالبلدي",
       "published": "2026-11-24T09:21:07.000Z",
       "category": "Hackathon Arabic",
-      "score": 77
+      "score": 76
     },
     {
       "id": "a646688650435f62f368",
@@ -45,7 +45,7 @@
       "source": "تركيا عاجل",
       "published": "2026-11-24T07:49:09.000Z",
       "category": "Hackathon Arabic",
-      "score": 77
+      "score": 76
     },
     {
       "id": "f97275284652f463a4ad",
@@ -54,7 +54,7 @@
       "source": "Masrawy",
       "published": "2026-11-24T04:40:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 77
+      "score": 76
     },
     {
       "id": "a69e6f53702fcfb8f410",
@@ -63,7 +63,7 @@
       "source": "بوابة دار الهلال",
       "published": "2026-11-23T12:22:48.000Z",
       "category": "Hackathon Arabic",
-      "score": 76
+      "score": 75
     },
     {
       "id": "d62bb5f5551f2533b4e9",
@@ -72,7 +72,7 @@
       "source": "موقع في الجامعة",
       "published": "2026-11-23T10:31:50.000Z",
       "category": "Hackathon Arabic",
-      "score": 76
+      "score": 75
     },
     {
       "id": "5d0f5f0cfc62c6e573d7",
@@ -81,7 +81,7 @@
       "source": "المصري اليوم",
       "published": "2026-11-23T08:03:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 76
+      "score": 75
     },
     {
       "id": "ad6475c6115f5afbe6f5",
@@ -90,7 +90,7 @@
       "source": "بوابة التكنولوجيا المالية",
       "published": "2026-11-23T07:29:16.000Z",
       "category": "Hackathon Arabic",
-      "score": 76
+      "score": 75
     },
     {
       "id": "489193039e7be25ef178",
@@ -99,7 +99,7 @@
       "source": "اليوم السابع",
       "published": "2026-11-21T00:00:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 74
+      "score": 73
     },
     {
       "id": "7da74e7f03220173fb61",
@@ -108,7 +108,7 @@
       "source": "المصري اليوم",
       "published": "2026-11-20T09:20:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 73
+      "score": 72
     },
     {
       "id": "7c33acff8950eb641406",
@@ -120,21 +120,12 @@
       "score": 70
     },
     {
-      "id": "d2def0edc3664831808e",
-      "title": "كيف تشارك في هاكاثون المالية العامة؟ 4تحديات لتوظيف الذكاء الاصطناعي في مصر - الجمهور الإخباري",
-      "link": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFBpSU02QmFhb2lmeXBmRUtQRHhnOC1HZXdMNUN6N0NoR2lEOGNmZzd0NDRnWHhyRlJZRHl3aDRXUDk1SVltUGc?oc=5",
-      "source": "الجمهور الإخباري",
-      "published": "2026-11-27T03:00:23.000Z",
+      "id": "21474cb4e3c68e400c76",
+      "title": "«إيتيدا»: هاكاثون الذكاء الاصطناعي يربط ابتكارات الشركات الناشئة باحتياجات الحكومة الفعلية - الأسبوع",
+      "link": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9sbUxxWUJBYjFRUnUwd1UySllXSXI3QWZGV0NaNWoyVzdhTVZ2WmdaQUVlUUZ6NGlJVzJpQ0Nmd0JzTThTOE4yWA?oc=5",
+      "source": "الأسبوع",
+      "published": "2026-11-27T17:24:46.000Z",
       "category": "Hackathon Arabic",
-      "score": 65
-    },
-    {
-      "id": "b8da6d1d776c9d2a019c",
-      "title": "طلاب المنصورة الجديدة يصنعون روبوت سياحي لمرافقة الزائرين في المتحف المصري الكبير - اليوم السابع",
-      "link": "https://news.google.com/rss/articles/CBMitgRBVV95cUxPLWtQaFp3Z1pEa0R3dS1XTnlJM2hxUjdNanp0UUJYd2JEZGhWYW9KRjQyRW5HQVhlSVhxUk1LOUowSFlzc1pVeGlVQzl3MVBnV3JXWXJrMnJPSjh6SWJvQXA5WnZ6NThaSUdBTHl0UGxsR21PMEIwUzBHcEJPMTZKYVR2RllIU05MeGthaUNsSWhoVjRSbnRNNXBCZ2hZV1hGWnNWQmxiMWVJbGhIZWNlRjN4NVFRM1FqWXRsb1JqaGhnbE1rMkdRcjlWZHFhSmlYR1B0dHZKakpsNEFLTmhaV2x4SGYzN1luSHFyc2wxMFo2dXR6SDYzcDFvLTR1b2t3VXNQS1ZRUnIwNDdVTEZnNDJiVTBHLWdDNXIxYkVTa2l2VnZhT1ZqM1J3Z1FvVVI3dlNkUFhBUnZLLTNQMUt4Qk5fWm9VZVN3dlVZMDFqdm9JZnR2MkRoblp5c0xXMGcxZ0JrdkttcU15cW82VFRSM1ZFSDBUV0FoSTJjUFFfa3pENG1LVmF3S25ZdFlsUWc4NjFkQjFjVktXVkJpZVJrdVF2cGk0ZTJ6clVXcnpiX2RZck5iOXVuWWxXdmxncElBOHhOdU9ObXpkcmZWWVh2eWl3MmFfU0loNVhtbEZEUGxBbXM4cEt4Q3BYWGNocHNBWHU4NjNGRjJkWlYzYkpFOVJweDVKci1TYXhTWjdPYnVidWprbGc1cEE5bVZsYUFBaTloeGZxdEZmblpaYWZpNFVINy1yUdIBsARBVV95cUxOeERqYVpBOXpjOXVfWGtERWo4YUJVZjBPenFPc3pBR3RkcHJIYjlrWnB6V2QzRG93OTExOU95WUY4aTQ3elpueXpXaldQOUFsbU4yMzY3N3ZQdVBFSGpjSUduS2VTb2R6dDdMZGtVcW9KclFnd3FWSFBXQ00yYVl6cFJhX1BNVHpGQXA1TkxzUF85YXdkRGZIRjRlQUluLTVlYkhuZFNCanJPU2MxNWVWUldtbUp5QTVGWmR5WDNSQnhsWTZqbHF0eGV1Y09QbVZRVF9PWldSU0RXdzdxVkxYTVh0Yk1WeUItcmlMOEFGS1dBM2JLTVVJVS1yNC1raEdNYzI2dGxvMUNRdmRHcWdEWUNOQVF2WTFGVDJTeUdHZXB4ZUhvSlkzalhkXzR4WWlKSmpWWlI5VlRoU2JhWGpBVzBNd3VUMEs4OU94ekpfUFo5ZXpkZHNTSmpxVGFfaXcwNHB2amZwMVFrVXM0YzA0T0dicElacE5aTEFxWDgxOWNUUjkxaURDcW92OHBJT3F4YzFQTWJLNlRXazNaZ2xid0ZXU3NKdldFYlp5QTdOYzc5Nm1IM1dLUk9VMUNZQklMVEZTdXlqTG53VlJqcFZOZlVKM0plcnJzWUxWQVdqdUtaZUtiZDZ0Tzc0SU5wcGxabkxzVkY1UFF3bG1ScDRmTFJPT2J1R2thbExGOUhrWHRpVGxza1JwbzN5ekdjVTRXcjAwNTRrRnk2VU9vaVVDaA?oc=5",
-      "source": "اليوم السابع",
-      "published": "2026-11-08T08:00:00.000Z",
-      "category": "Robotics Arabic",
       "score": 65
     },
     {
@@ -180,7 +171,7 @@
       "source": "بوابة أخبار اليوم الإلكترونية",
       "published": "2026-11-26T14:24:30.000Z",
       "category": "Hackathon Arabic",
-      "score": 64
+      "score": 63
     },
     {
       "id": "bb17475f772caf28ca39",
@@ -189,7 +180,7 @@
       "source": "تليجراف مصر",
       "published": "2026-11-25T09:29:58.000Z",
       "category": "Hackathon Arabic",
-      "score": 63
+      "score": 62
     },
     {
       "id": "0eaca2771c37be53ab0b",
@@ -198,7 +189,7 @@
       "source": "بوابة الوفد الإلكترونية",
       "published": "2026-11-25T09:26:38.000Z",
       "category": "Hackathon Arabic",
-      "score": 63
+      "score": 62
     },
     {
       "id": "fc8668739f785b0f0770",
@@ -207,7 +198,16 @@
       "source": "تحيا مصر",
       "published": "2026-11-25T09:22:36.000Z",
       "category": "Hackathon Arabic",
-      "score": 63
+      "score": 62
+    },
+    {
+      "id": "43483006171c3de02414",
+      "title": "طبيبان بقصر العينى يحصدان المركز الأول بهاكاثون الذكاء الاصطناعى - اليوم السابع",
+      "link": "https://news.google.com/rss/articles/CBMipgRBVV95cUxNSncwSUVlS3NaeFhYZUFoazllSzZzZUdvVnhwM3hBN1YzVGd3WWNNU01UMDZzSnZIcXg0Y3FLZTNJSU5Kb0ZoNFVOOVROS2VMMkxHRVdtRVphTS1DTWN0RGhScS1HSy1nZWJfbjFzYXRrSGVVQkJfU1dRSnVhaWh3VzhKR0EwczlsRkVrNExnQjNOcHNUUE50LWd3MGtZTlY0cV9BSXRXRHhkQnZHcDhUM05mRkxhVGtnUzFWb3dDaUIxVklJVm5sX3d4QVRVT3lXVVdpT1dCel8wV191cnYxYUVlV1NsQV93WkVyV0RWZkZQSzUydEstX0hJRTF1M3E0ZlFqc3I3bXNRQ3pUWHp3eXZkaHZjZzY5UWJLZXZfc1RqNDMzTE5URTd0ZnpocnY4UURGSnI4RXUwbWZPYlIxU1E3NnU4eVRaWGVVWTdPS2FuQnMyalRaLU9vWTJIWmt0THpTRG9DMVAzMnBwTjBCZEQwZmp4emJJcEhLTURLM2pZRVZvaHJ5RmJPVU00M1pXUlJ3SFQyWTdSSHFPTXc3Q3BIaDRkVHBDY2lnQWtzbjJZWDAxZ1kzUXh2X1dNWk8zcHVOMUx1QUM1bjEzUGlHeHVDNmwyTXFPZEhPOElUNWpER3JTUEpZRnFzeUJxb0pOVFhxUlhZMnNrY3B3ZUZwNE5rOGxuVE9lRHVzSDJGRGlxNVhZQU5aLXFXeE1mR1lrRkdXcGZB0gGgBEFVX3lxTFBIUm9TcjlZV2xzQW5idnNWLVJlU0VwTF9vb0FFd04xU0kzdVE3UGVkbDJNTzNSUGd2SHZUa3R2a1ZJalFDWXF5cElmNmMtUE1jVVcxVm1NSE9rNzhKM29TUVJPY3JZOFlHRXRJZTFKamxmNF9aaDVJWGpoLWE4azl4VnI3OW5UdTcwWEo1WHhLRWVrekE4dTZVQzR3RXNCcTdzcWpLRFFyMndLdnBmcmRzYkkyalE0ZDJhVG5QMVp4TWNZMW9EYUxQQTI3cTRDM1pVR0dXa3F6N0xyODZBRExRTkNfTFFrR3ZsTGZ2N2w5aUc1UnVHYmRNbmt3cXhqS0czTzNfa1g1eHNpV3NQUVloUWEzTXZ3dGFrTFEzdWdiUm1DRHVKQ0hxa3pmU2kyclpjMHZmUGk3enlBa25HeTUwdHFiVEZlNEZFV0hkQ3VyZGVBaUR0MTNYeWd2M2lsSHN1OVFlVE5OejhIQ3RvZFB5QzdKVVpUREhDTVYzNm56MVZRamh2N19zRVhGZ18yM3dpNnRuZG1uVVZncHN3VENHYnJnRVNVbkZoRlhXRzAtQ1lUbEttaTJhbmc2aHpUd00yWndWMTQ2YkFVTUJDSEc1SjFWdWdtUXZQSlpTcXhNVS1SSjZzX2p1VWhVZmkzZG53U0tESUhCWU0ydGtwaTFGaUhJUjc2d2kzLXpMWnZFN1F0NENEYkM3d0lDTl9LTmY?oc=5",
+      "source": "اليوم السابع",
+      "published": "2026-11-24T08:20:00.000Z",
+      "category": "Hackathon Arabic",
+      "score": 61
     },
     {
       "id": "9e24b4895e42f4b2ed79",
@@ -216,7 +216,7 @@
       "source": "صحيفة سويفت نيوز",
       "published": "2026-11-22T09:29:53.000Z",
       "category": "Hackathon Arabic",
-      "score": 60
+      "score": 59
     },
     {
       "id": "8930df5987d59924f5d1",
@@ -225,7 +225,7 @@
       "source": "المصري اليوم",
       "published": "2026-11-20T11:55:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 58
+      "score": 57
     },
     {
       "id": "fd590a7b6e0a5a973d09",
@@ -234,6 +234,15 @@
       "source": "اليوم السابع",
       "published": "2026-10-25T07:00:00.000Z",
       "category": "Robotics Arabic",
+      "score": 50
+    },
+    {
+      "id": "ccaa5dd553bd4f000b07",
+      "title": "رئاسة مجلس الوزراء المصري. . من الحفظ والتلقين إلى الابتكار والتمكين.. تعليم يصنع مهارات المستقبل! الذكاء الاصطناعي والتكنولوجيا والتدريب العملي في قلب المشهد.. منتدى مصر 2026 يناقش مستقبل التعليم، ودور المدارس التكنولوج",
+      "link": "https://news.google.com/rss/articles/CBMiqwVBVV95cUxQUXpOc093N3paNzdlcG5RNmRHQVBoZVg2WVZlSHQ0Yi1jSlAwaHlCRThDeU1qZ3JKMmt4Z2JzMW5rWFcwc3BGM1I2czVTWFNIWTYycjZTaXpYTWdKa0MyVGlmVzRuVzBQNmVmc0QxekZFMlJjSjdYTjRFZU14eFExZXJFeGR0U2lERlFXUUpPWDE5a2lUaHQ4eXVIQ2RTYmhvSERNNWl0R3VpX01EQWVwZEdUOTh5NF93RDYzRU92MjJYS2IwNGRKSG1zaU1STk9xNmRDd21tYVlNQWFaMWFEMm5DVEJXZFhDSWpvLUE3dmM4ZDU5ZjE5c3FoQ1RGaHU4OTUyeVM2Qjl6QVFpRm9TWGUtaHExcEQ0RHZDbk4zMlFRaXptdzA2S2FKR05UbkdmQ1FEUFZ1aW1TX002RDRkR2dld1VYVlZVNm1Xbks1UGZDVkR4dnhfeWxEUEdFc3pEcGk2OFh6ZHRSako4VDhVRmVpTnlUdFhQNXM0amVLRlZSWDBDSUdiUWZFZmxWWVFGWHJzSzN3WmJSZW5NT2IwSFBSaEc5SE9Od2ViVHR2VDN6ZUN5eHB1SWhSYWZlVnZKUms0OGlEa2Nua2xudEFVNmhaLXpqc3JsTDZvN3Q2OF9vaVBQbEt1T2diVEQwdEdIamk0Wks5cDFlM3VPTktWRzlINk94QmFZSUVaR2QxWGtjek1OTmw5N0ZCY0FNZHVvOFJ0UGV5R2Fub1U3dFlRTy1lRGFoVEpKRVp4XzMtM1d6Z2NFejJhWFB3aWJsbjVSQ1Vrc2c3MmU5TlRHRjRiUVVZbWxDNWtPc18xMVhnaW5ncWZZZUlKMjJFMElCUlNZekxUUU53aXQyNDZKa1BCZXA0SFkxQ1UxeGNIWGFvR3M1SEl3TWxxcjVxVQ?oc=5",
+      "source": "Facebook",
+      "published": "2026-10-20T07:00:00.000Z",
+      "category": "Hackathon Arabic",
       "score": 50
     },
     {
