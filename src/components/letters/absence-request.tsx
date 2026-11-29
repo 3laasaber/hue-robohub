@@ -211,7 +211,7 @@ function FounderSign({ to, date }: { to: AbsenceTo; date: string }) {
       data-testid="absence-sign"
       style={{
         marginTop: 14,
-        width: 330,
+        width: 300,
         textAlign: "center",
         fontSize: 18,
         fontWeight: 800,
@@ -229,7 +229,21 @@ function FounderSign({ to, date }: { to: AbsenceTo; date: string }) {
   );
 }
 
-/** The request itself: to the vice dean, the days (and hours), why, and the founder's signature. */
+/** The vice dean signs the request (bottom right), next to the founder's signature (left). */
+function ApproverSign({ to }: { to: AbsenceTo }) {
+  return (
+    <div
+      data-testid="absence-approver"
+      style={{ width: 300, textAlign: "center", fontSize: 18, fontWeight: 800, lineHeight: 2 }}
+    >
+      <div>{to.role}</div>
+      <div>{to.name ? `أ.د/ ${to.name}` : "..............................."}</div>
+      <div>التوقيع: ...............................</div>
+    </div>
+  );
+}
+
+/** The request itself: to the vice dean, the days (and hours), why, and both signatures. */
 export function AbsenceLetterPage({
   to,
   a,
@@ -325,7 +339,18 @@ export function AbsenceLetterPage({
       <p style={{ fontSize: 20, fontWeight: 800, textAlign: "center", margin: "14px 0 0" }}>
         وتفضلوا بقبول فائق الاحترام والتقدير.
       </p>
-      <FounderSign to={to} date={date} />
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: 16,
+          marginTop: 14,
+        }}
+      >
+        <ApproverSign to={to} />
+        <FounderSign to={to} date={date} />
+      </div>
       <p style={{ fontSize: 14, fontWeight: 700, margin: "10px 0 0", color: "#4b5563" }}>
         مرفق: {many ? `${periods.length} كشوف` : "كشف"} بأسماء {mode === "team" ? "فريق التنظيم" : "الطلاب"}.
       </p>

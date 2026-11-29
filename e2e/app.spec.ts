@@ -9755,6 +9755,7 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
     "مؤسس فريق BuildX HUE",
     "أو من ينوب عنه",
     "مؤسس تجريبي",
+    "أ.د/ د. اسم تجريبي",
   ])
     expect(abs).toContain(s);
   // The students' list: who was scanned present that day, no signature column.
