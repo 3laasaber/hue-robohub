@@ -1694,6 +1694,8 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
           }}
           letterKey={`form:${form.id}`}
           slug={form.slug}
+          kind={form.delegation ? "expo" : form.attendance?.on ? "workshop" : "event"}
+          sessions={form.attendance?.on ? form.attendance.sessions : undefined}
           defaults={{
             event: form.title_en?.trim() || form.title_ar.trim(),
             date: (form.event_at ? new Date(form.event_at) : null)?.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }) ?? form.delegation?.visit_date ?? null,

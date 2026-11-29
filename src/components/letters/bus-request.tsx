@@ -44,6 +44,8 @@ export type Letter = {
   /** The event's money: what came in besides the fees (sponsors…), and what was spent. */
   income?: { label: string; amount: number }[];
   expenses?: { label: string; amount: number }[];
+  /** «طلب رفع غياب»: what it was, the days (and hours), the reason, and who signs. */
+  absence?: import("./absence-request").Absence;
 };
 
 export const SETTINGS: Settings = {

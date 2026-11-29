@@ -9603,6 +9603,42 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
     expect(await text()).toContain(s);
   expect(await text()).not.toContain("طالب 3");
 
+  // The absence request: a page in the name of each one who came; a workshop's day says its hours.
+  await sheet.locator("button", { hasText: "طلب رفع غياب" }).click();
+  await expect(page.getByTestId("absence-from-0")).toHaveValue("2026-11-05");
+  await sheet.locator("button", { hasText: "ورشة عمل" }).click();
+  await page.getByTestId("absence-start-0").fill("10:00");
+  await page.getByTestId("absence-end-0").fill("14:30");
+  await page.evaluate(() => {
+    const w = window as unknown as { absence: string[] };
+    w.absence = [];
+    new MutationObserver(() =>
+      document
+        .querySelectorAll<HTMLElement>('[data-testid="absence-page"]')
+        .forEach((p) => w.absence.push(p.innerText)),
+    ).observe(document.body, { childList: true, subtree: true });
+  });
+  file = page.waitForEvent("download");
+  await page.getByTestId("absence-make").click();
+  const absence = await file;
+  expect(absence.suggestedFilename()).toMatch(/^buildx-absence-request-drone-day-.*\.pdf$/);
+  if (process.env.SAVE_TRIP) copyFileSync((await absence.path())!, `${process.env.SAVE_TRIP}/absence.pdf`);
+  const absenceText = (await page.evaluate(() =>
+    (window as unknown as { absence: string[] }).absence.join("\n"),
+  )) as string;
+  for (const s of [
+    "رفع الغياب عني",
+    "05/11/2026",
+    "من الساعة",
+    "10:00 صباحًا",
+    "2:30 ظهرًا",
+    "ورشة العمل «Drone Day»",
+    "طالب 1",
+    "طالب 2",
+  ])
+    expect(absenceText).toContain(s);
+  expect(absenceText).not.toContain("طالب 3");
+
   // The report: what happened and the numbers.
   await sheet.locator("button", { hasText: "تقرير" }).click();
   await page.getByTestId("trip-report-summary").fill("ورشة عملية على تجميع وطيران الدرون.");

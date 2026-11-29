@@ -334,6 +334,7 @@ function RsvpRegistrations({ id, me, offerForm, onLinked }: { id: string; me?: S
         <TripLetterSheet
           letterKey={`event:${e.id}`}
           slug={e.slug || "event"}
+          sessions={e.starts_at ? [{ at: e.starts_at }] : undefined}
           defaults={{ event: e.title || e.title_ar || "", date: e.starts_at ? new Date(e.starts_at).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }) : null, venue: e.location_ar || e.location }}
           sets={[
             ["going", "المؤكَّدين", list.filter((r) => r.status === "going").map(person)],

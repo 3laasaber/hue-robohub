@@ -33,6 +33,7 @@ import {
   type Settings,
   type TripPerson,
 } from "@/components/letters/bus-request";
+import { AbsenceRequestPage, absenceReason, type Absence, type AbsenceKind, type AbsencePeriod } from "@/components/letters/absence-request";
 import { siteImageUrl } from "@/lib/site-content";
 import { can, errorText, must, rpc, sb, today, type StaffRow } from "./core";
 import { imagesReady, verifyUrl } from "./certificate";
@@ -46,18 +47,25 @@ export type { TripPerson } from "@/components/letters/bus-request";
 /** One choice of who's going: a key, a label and the people. */
 export type TripSet = [string, string, TripPerson[]];
 
-type Tab = "bus" | "excuse" | "report" | "money" | "certs";
+type Tab = "bus" | "excuse" | "absence" | "report" | "money" | "certs";
 const TABS: [Tab, string][] = [
   ["bus", "أتوبيس"],
   ["excuse", "اعتذار محاضرات"],
+  ["absence", "طلب رفع غياب"],
   ["report", "تقرير"],
   ["money", "حسابات"],
   ["certs", "شهادات"],
 ];
 type Photo = { image_path: string; tags: string[] };
+/** What the event was, for the absence request (a workshop's days say the hours). */
+const ABSENCE_KINDS: [AbsenceKind, string][] = [
+  ["workshop", "ورشة عمل"],
+  ["expo", "معرض"],
+  ["event", "فعالية"],
+];
 const num = (v: string) => Math.max(0, Math.min(10_000_000, Number(v.replace(/[^\d.]/g, "")) || 0));
 
-export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabel, buses: busSplit, stats, feedback, onClose }: {
+export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabel, buses: busSplit, stats, feedback, kind, sessions, onClose }: {
   me?: StaffRow;
   /** "form:<id>" or "event:<id>". */
   letterKey: string;
@@ -79,6 +87,10 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
   stats?: ReportStats & { fee?: number | null };
   /** What attendees said (events). */
   feedback?: ReportFeedback | null;
+  /** What it is, for the absence request (a workshop's days say the hours). */
+  kind?: AbsenceKind;
+  /** A form's attendance sessions: their days and start times fill the absence request. */
+  sessions?: { at?: string | null }[];
   onClose: () => void;
 }) {
   const saved = useAsync(() => rpc<{ settings: Partial<Settings>; letter: Partial<Letter> }>("staff_trip_letter", { p_key: letterKey }), [letterKey]);
@@ -123,6 +135,20 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
   const buses = busesFor(people.length + sup, s.seats);
   const putL = <K extends keyof Letter>(k: K, v: Letter[K]) => setL({ ...l, [k]: v });
   const putS = <K extends keyof Settings>(k: K, v: Settings[K]) => setS({ ...s, [k]: v });
+
+  // The absence request: saved per form/event; first time, from the form's sessions or the event's day.
+  const cairo = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", ...o }).format(new Date(iso));
+  const fromSessions: AbsencePeriod[] = (sessions ?? [])
+    .filter((x): x is { at: string } => !!x.at)
+    .map((x) => {
+      const start = cairo(x.at, { hour: "2-digit", minute: "2-digit", hour12: false });
+      const end = cairo(new Date(new Date(x.at).getTime() + 2 * 3600_000).toISOString(), { hour: "2-digit", minute: "2-digit", hour12: false });
+      return { from: cairo(x.at, { year: "numeric", month: "2-digit", day: "2-digit" }), start, end };
+    });
+  const ab: Absence = l.absence ?? { kind: kind ?? "event", periods: fromSessions.length ? fromSessions : [{ from: l.date || "" }], who: "each", name: me?.full_name ?? "" };
+  const putAb = (p: Partial<Absence>) => putL("absence", { ...ab, ...p });
+  const setPeriod = (i: number, p: Partial<AbsencePeriod>) => putAb({ periods: ab.periods.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+  const signers = ab.who === "one" ? (ab.name?.trim() ? [{ id: "one", name: ab.name.trim(), phone: ab.phone || null }] : []) : there;
 
   // The names: one list, or a list per bus (with who's in charge) once they're split.
   const onBus = (id: string) => busSplit?.current[id] ?? 0;
@@ -200,6 +226,9 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
     if (!l.event.trim()) return toast("اكتب اسم الفعالية", "error");
     if (what === "bus" && !people.length) return toast("مفيش حد في الاختيار ده", "error");
     if (what === "excuse" && !there.length) return toast("لسه محدش اتسجّل حضوره", "error");
+    if (what === "absence" && !ab.periods.some((x) => x.from)) return toast("حدد يوم الغياب", "error");
+    if (what === "absence" && !signers.length) return toast(ab.who === "one" ? "اكتب الاسم اللي هيتكتب في الطلب" : "لسه محدش اتسجّل حضوره", "error");
+    if (what === "absence" && signers.length > 300) return toast("أقصى حد 300 ورقة في المرة", "error");
     if (what === "bus" && (!s.to_name.trim() || !s.sign1_name.trim())) return toast("اكتب اسم العميد (المرسَل إليه والتوقيع)", "error");
     setBusy(true);
     // Keep this event's details and the shared names for next time.
@@ -210,7 +239,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
       const nodes = Array.from(box.current?.children ?? []) as HTMLElement[];
       if (!nodes.length) throw new Error("render");
       await imagesReady(nodes);
-      const name = what === "bus" ? "bus-request" : what === "excuse" ? "lecture-excuse" : "event-report";
+      const name = what === "bus" ? "bus-request" : what === "excuse" ? "lecture-excuse" : what === "absence" ? "absence-request" : "event-report";
       await saveNodesAsPdf(nodes, `buildx-${name}-${slug}-${today()}.pdf`, { landscape: false, widthPx: 1588 });
     } catch (e) {
       toast(errorText(e), "error");
@@ -433,6 +462,90 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
           </>
         )}
 
+        {tab === "absence" && (
+          <>
+            <p className="rounded-xl bg-cyan/10 px-3 py-2 text-sm text-ice" data-testid="absence-note">
+              طلب لوكيل الكلية برفع الغياب عن أيام الفعالية، بنفس شكل ورق الكلية: ورقة باسم كل واحد يقدّمها بنفسه، أو ورقة لاسم واحد.
+            </p>
+            <Field label="الفعالية كانت">
+              <div className="flex flex-wrap gap-2">
+                {ABSENCE_KINDS.map(([k, label]) => (
+                  <Chip key={k} active={ab.kind === k} onClick={() => putAb({ kind: k })}>
+                    {label}
+                  </Chip>
+                ))}
+              </div>
+            </Field>
+            <Field label="اسم الفعالية (زي ما هيتكتب في الطلب)">
+              <Input value={l.event} maxLength={140} onChange={(e) => putL("event", e.target.value)} />
+            </Field>
+            <div className="grid gap-2" data-testid="absence-periods">
+              <p className="text-sm font-semibold text-chalk">{ab.kind === "workshop" ? "أيام الورشة ومواعيدها" : "أيام الغياب"}</p>
+              {ab.periods.map((x, i) => (
+                <div key={i} className="grid gap-2 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-[1fr_1fr_auto] [&>*]:min-w-0">
+                  <Field label="يوم">
+                    <Input type="date" dir="ltr" value={x.from} onChange={(e) => setPeriod(i, { from: e.target.value })} data-testid={`absence-from-${i}`} />
+                  </Field>
+                  <Field label="لحد يوم (لو أكتر من يوم)">
+                    <Input type="date" dir="ltr" value={x.to ?? ""} min={x.from || undefined} onChange={(e) => setPeriod(i, { to: e.target.value || undefined })} />
+                  </Field>
+                  <IconButton icon="trash" label="شيل اليوم ده" disabled={ab.periods.length <= 1} onClick={() => putAb({ periods: ab.periods.filter((_, j) => j !== i) })} />
+                  {ab.kind === "workshop" && (
+                    <div className="grid grid-cols-2 gap-2 sm:col-span-2 [&>*]:min-w-0">
+                      <Field label="من الساعة">
+                        <Input type="time" dir="ltr" value={x.start ?? ""} onChange={(e) => setPeriod(i, { start: e.target.value || undefined })} data-testid={`absence-start-${i}`} />
+                      </Field>
+                      <Field label="إلى الساعة">
+                        <Input type="time" dir="ltr" value={x.end ?? ""} onChange={(e) => setPeriod(i, { end: e.target.value || undefined })} data-testid={`absence-end-${i}`} />
+                      </Field>
+                    </div>
+                  )}
+                </div>
+              ))}
+              <Button size="sm" icon="plus" disabled={ab.periods.length >= 8} onClick={() => putAb({ periods: [...ab.periods, { from: "" }] })} data-testid="absence-add">
+                يوم / فترة تانية
+              </Button>
+            </div>
+            <Field label="السبب" hint="سيبه فاضي وهيتكتب لوحده حسب نوع الفعالية.">
+              <Textarea value={ab.reason ?? ""} maxLength={600} className="min-h-20" placeholder={absenceReason(ab.kind, l.event)} onChange={(e) => putAb({ reason: e.target.value })} />
+            </Field>
+            <div className="grid gap-3 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-3 [&>*]:min-w-0">
+              <Field label="اللقب">
+                <Input value={s.ex_title ?? s.to_title} maxLength={60} onChange={(e) => putS("ex_title", e.target.value)} />
+              </Field>
+              <Field label="اسم المرسَل إليه">
+                <Input value={s.ex_name ?? ""} maxLength={80} placeholder="اختياري" onChange={(e) => putS("ex_name", e.target.value)} />
+              </Field>
+              <Field label="صفته">
+                <Input value={s.ex_role ?? "وكيل الكلية لشؤون التعليم والطلاب"} maxLength={120} onChange={(e) => putS("ex_role", e.target.value)} />
+              </Field>
+            </div>
+            <Field label="الطلب باسم مين">
+              <div className="flex flex-wrap gap-2">
+                <Chip active={ab.who !== "one"} onClick={() => putAb({ who: "each" })} count={there.length}>
+                  ورقة لكل واحد حضر
+                </Chip>
+                <Chip active={ab.who === "one"} onClick={() => putAb({ who: "one" })}>
+                  اسم واحد
+                </Chip>
+              </div>
+            </Field>
+            {ab.who === "one" && (
+              <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+                <Field label="الاسم">
+                  <Input value={ab.name ?? ""} maxLength={80} onChange={(e) => putAb({ name: e.target.value })} data-testid="absence-name-input" />
+                </Field>
+                <Field label="الموبايل (اختياري)">
+                  <Input value={ab.phone ?? ""} maxLength={20} dir="ltr" inputMode="tel" onChange={(e) => putAb({ phone: e.target.value })} />
+                </Field>
+              </div>
+            )}
+            <Button variant="primary" icon="download" loading={busy} onClick={() => void make("absence")} data-testid="absence-make">
+              نزّل طلب رفع الغياب PDF ({signers.length})
+            </Button>
+          </>
+        )}
+
         {tab === "report" && (
           <>
             {eventFields}
@@ -593,6 +706,18 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                 ))}
               </>
             )}
+            {render === "absence" &&
+              signers.map((x) => (
+                <AbsenceRequestPage
+                  key={x.id}
+                  to={{ title: s.ex_title || s.to_title, name: s.ex_name || "", role: s.ex_role || "وكيل الكلية لشؤون التعليم والطلاب" }}
+                  a={ab}
+                  event={l.event}
+                  name={x.name}
+                  phone={x.phone}
+                  date={today()}
+                />
+              ))}
             {render === "report" && (
               <ReportPage
                 s={s}
