@@ -2972,6 +2972,93 @@ test("expo visit responses: accepted list as Excel, WhatsApp acceptance with the
   expect((patches[0] as { external_done_at: string }).external_done_at).toMatch(/^\d{4}-/);
 });
 
+test("responses: an Excel of only who came (QR scanned), with how many times and when", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await signInAsOwner(page);
+  const form = {
+    id: "f1",
+    slug: "workshop",
+    title_ar: "ورشة",
+    title_en: null,
+    intro_ar: null,
+    intro_en: null,
+    success_ar: null,
+    success_en: null,
+    team: null,
+    open: true,
+    opens_at: null,
+    closes_at: null,
+    max_responses: null,
+    listed: true,
+    archived: false,
+    created_at: at(100),
+    accepted_ar: null,
+    accepted_url: null,
+    delegation: null,
+    capacity: null,
+    event_at: null,
+    payment: null,
+    attendance: { on: true, sessions: [{ id: "s1", name: "محاضرة 1", at: null, only: null }] },
+    fields: [
+      { id: "n", type: "name", label_ar: "الاسم", required: true },
+      { id: "p", type: "phone", label_ar: "الموبايل", required: true },
+    ],
+  };
+  const names = ["منى عادل", "علي حسن", "سارة محمود", "كريم سامي"];
+  const rows = names.map((name, i) => ({
+    id: `r${i}`,
+    form_id: "f1",
+    ref: `F-0000000${i}`,
+    answers: { n: name, p: `+20101000000${i}` },
+    name,
+    phone: `+20101000000${i}`,
+    email: null,
+    locale: "ar",
+    status: i === 3 ? "new" : "accepted",
+    note: null,
+    external_done_at: null,
+    member_no: null,
+    accepted_at: null,
+    checked_in_at: null,
+    messaged_at: null,
+    pass: `PASS${i}`,
+    paid_at: null,
+    paid_amount: null,
+    paid_method: null,
+    tags: [],
+    created_at: at(500 - i),
+  }));
+  await page.route(/\/rest\/v1\/forms/, (route) =>
+    route.fulfill({
+      json: (route.request().headers().accept ?? "").includes("vnd.pgrst.object") ? form : [form],
+    }),
+  );
+  await page.route(/\/rest\/v1\/form_responses/, (route) => route.fulfill({ json: rows }));
+  // The first came twice, the second once; the third was accepted but never scanned.
+  await page.route(/\/rest\/v1\/form_attendance/, (route) =>
+    route.fulfill({
+      json: [
+        { response_id: "r0", at: at(120) },
+        { response_id: "r0", at: at(20) },
+        { response_id: "r1", at: at(60) },
+      ],
+    }),
+  );
+  await page.goto("/app/#/staff/forms/f1/responses");
+  const download = page.waitForEvent("download");
+  await page.getByTestId("export-attended").click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^buildx-workshop-attended-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  const text = readFileSync((await file.path())!).toString("utf8");
+  expect(text).toContain("منى عادل");
+  expect(text).toContain("علي حسن");
+  expect(text).not.toContain("سارة محمود");
+  expect(text).not.toContain("كريم سامي");
+  expect(text).toContain("مرات الحضور");
+  expect(errors).toEqual([]);
+});
+
 test("expo delegation: accepting registers the student with a number, and the delegation list goes out as PDF and Excel", async ({
   page,
 }) => {

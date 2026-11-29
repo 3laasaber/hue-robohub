@@ -1281,15 +1281,44 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
   const paying = !!form.payment?.on;
   // The name in English next to the answers: the checked spelling, or one spelled from the Arabic.
   const hasName = form.fields.some((fl) => fl.type === "name");
-  const exportXlsx = (only?: Response["status"]) => {
-    const rows = data.responses.filter((r) => !only || r.status === only).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const exportXlsx = async (only?: Response["status"] | "attended") => {
+    // Who was really there: their QR scanned present at any session (or checked in with the delegation).
+    let seen: Map<string, { n: number; first: string; last: string }> | null = null;
+    if (only === "attended") {
+      try {
+        const marks = (await sb().from("form_attendance").select("response_id, at, form_responses!inner(form_id)").eq("form_responses.form_id", id).eq("present", true).limit(50000).then(must)) as { response_id: string; at: string | null }[];
+        seen = new Map();
+        for (const m of marks) {
+          const at = m.at ?? "";
+          const x = seen.get(m.response_id);
+          if (!x) seen.set(m.response_id, { n: 1, first: at, last: at });
+          else seen.set(m.response_id, { n: x.n + 1, first: at && (!x.first || at < x.first) ? at : x.first, last: at > x.last ? at : x.last });
+        }
+        for (const r of data.responses) if (r.checked_in_at && !seen.has(r.id)) seen.set(r.id, { n: 1, first: r.checked_in_at, last: r.checked_in_at });
+      } catch (e) {
+        toast.error(e);
+        return;
+      }
+      if (!seen.size) {
+        toast("لسه محدش اتعمله سكان حضور في الفورم ده.", "info");
+        return;
+      }
+    }
+    const attended = seen;
+    const rows = data.responses
+      .filter((r) => (attended ? attended.has(r.id) : !only || r.status === only))
+      .sort((a, b) => a.created_at.localeCompare(b.created_at));
     downloadXlsx(`buildx-${form.slug}${only ? `-${only}` : ""}-${today()}.xlsx`, [
-      ["#", "كود الطلب", "التاريخ", "الحالة", ...(form.delegation ? ["رقم الوفد"] : []), ...(paying ? ["الدفع", "المبلغ", "طريقة الدفع", "وقت الدفع"] : []), ...(groups.length ? ["المجموعات"] : []), ...form.fields.map((fl) => fl.label_ar), ...(hasName ? ["الاسم بالإنجليزي"] : []), ...(external ? ["سجّل في اللينك"] : []), "ملاحظة"],
+      ["#", "كود الطلب", "التاريخ", "الحالة", ...(attended ? ["مرات الحضور", "أول حضور", "آخر حضور"] : []), ...(form.delegation ? ["رقم الوفد"] : []), ...(paying ? ["الدفع", "المبلغ", "طريقة الدفع", "وقت الدفع"] : []), ...(groups.length ? ["المجموعات"] : []), ...form.fields.map((fl) => fl.label_ar), ...(hasName ? ["الاسم بالإنجليزي"] : []), ...(external ? ["سجّل في اللينك"] : []), "ملاحظة"],
       ...rows.map((r, i) => [
         i + 1,
         r.ref,
         fmt.dateTime(r.created_at),
         RESP[r.status].ar,
+        ...(attended ? (() => {
+          const a = attended.get(r.id)!;
+          return [a.n, a.first ? fmt.dateTime(a.first) : "", a.last ? fmt.dateTime(a.last) : ""];
+        })() : []),
         ...(form.delegation ? [r.status === "accepted" ? memberId(r.member_no) : ""] : []),
         ...(paying ? [r.paid_at ? "دفع ✓" : "لسه", r.paid_at ? Number(r.paid_amount ?? 0) : "", methodAr(r.paid_method), r.paid_at ? fmt.dateTime(r.paid_at) : ""] : []),
         ...(groups.length ? [(r.tags ?? []).join("، ")] : []),
@@ -1298,7 +1327,7 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
         ...(external ? [r.external_done_at ? "✓ " + fmt.dateTime(r.external_done_at) : ""] : []),
         r.note,
       ]),
-    ], { sheet: only === "accepted" ? "المقبولين" : "الردود" });
+    ], { sheet: only === "attended" ? "اللي حضروا" : only === "accepted" ? "المقبولين" : "الردود" });
   };
   /** Mark paid (with the form's amount and a method) or back to not paid. */
   const markPaid = (r: Response, paid: boolean, method: PaidMethod | null = r.paid_method ?? "cash", quiet = false) =>
@@ -1440,12 +1469,17 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
         <Button size="sm" icon="download" disabled={!data.responses.length} onClick={() => setBusOpen(true)} data-testid="trip-letter-open" aria-label="ملف الفعالية: أتوبيس، اعتذار، تقرير، حسابات، شهادات">
           ملف الفعالية
         </Button>
-        <Button size="sm" icon="download" disabled={!data.responses.length} onClick={() => exportXlsx()}>
+        <Button size="sm" icon="download" disabled={!data.responses.length} onClick={() => void exportXlsx()}>
           Excel
         </Button>
         {count("accepted") > 0 && !form.delegation && (
-          <Button size="sm" icon="download" onClick={() => exportXlsx("accepted")}>
+          <Button size="sm" icon="download" onClick={() => void exportXlsx("accepted")}>
             Excel المقبولين
+          </Button>
+        )}
+        {(form.attendance?.on || !!form.delegation) && (
+          <Button size="sm" icon="download" disabled={!data.responses.length} onClick={() => void exportXlsx("attended")} data-testid="export-attended">
+            Excel اللي حضروا
           </Button>
         )}
       </div>
