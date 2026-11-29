@@ -6,7 +6,16 @@
  */
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-export type TripPerson = { id: string; name: string; phone?: string | null; extra?: string | null };
+export type TripPerson = {
+  id: string;
+  name: string;
+  phone?: string | null;
+  extra?: string | null;
+  /** University ID, for the absence request's lists. */
+  sid?: string | null;
+  /** The days (YYYY-MM-DD, Cairo) they were scanned present: each period's list has who came then. */
+  days?: string[];
+};
 
 export type Settings = {
   to_title: string;
@@ -26,6 +35,12 @@ export type Settings = {
   ex_title?: string;
   ex_name?: string;
   ex_role?: string;
+  /** The absence request: who it goes to (the faculty's vice dean) and who signs it (the founder or their deputy). */
+  ab_title?: string;
+  ab_name?: string;
+  ab_role?: string;
+  ab_sign_role?: string;
+  ab_sign_name?: string;
 };
 export type Letter = {
   event: string;
@@ -44,6 +59,8 @@ export type Letter = {
   /** The event's money: what came in besides the fees (sponsors…), and what was spent. */
   income?: { label: string; amount: number }[];
   expenses?: { label: string; amount: number }[];
+  /** «طلب رفع غياب»: what it was, the days (and hours), the reason, and who signs. */
+  absence?: import("./absence-request").Absence;
 };
 
 export const SETTINGS: Settings = {

@@ -13,7 +13,7 @@ import { can, errorText, fmt, must, rpc, sb, toLocalInput, fromLocalInput, today
 import { sendOnWhatsApp } from "./wa-handoff";
 import { Scanner } from "./scanner";
 import { downloadXlsx } from "./xlsx";
-import { Button, Card, Chip, Empty, ErrorBox, Field, Icon, IconButton, Input, List, Loading, SearchBox, Section, Select, Stat, Toggle, TopBar, copyText, useAsync } from "./ui";
+import { Button, Card, Chip, Empty, ErrorBox, Field, Icon, IconButton, Input, List, Loading, SearchBox, Section, Select, Stat, Toggle, TopBar, confirmDialog, copyText, toast, useAsync } from "./ui";
 
 export type AttendSession = { id: string; name: string; at?: string | null; only?: string | null };
 export type Attendance = { on: boolean; by?: string | null; sessions?: AttendSession[] };
@@ -143,6 +143,7 @@ export function FormAttendance({ id, me }: { id: string; me?: StaffRow }) {
   const [flash, setFlash] = useState<Flash | null>(null);
   const [code, setCode] = useState("");
   const [show, setShow] = useState<"all" | "in" | "out">("all");
+  const [warning, setWarning] = useState(false);
   const [q, setQ] = useState("");
   const [bus, setBus] = useState("");
   const [adding, setAdding] = useState(false);
@@ -293,6 +294,27 @@ export function FormAttendance({ id, me }: { id: string; me?: StaffRow }) {
   };
 
   const absent = expected.filter((r) => !here(r, cur));
+  /** A recorded warning (and an email) for who missed this session; a second warning is the team's call. */
+  const warnAbsent = async () => {
+    if (!absent.length) return;
+    const ok = await confirmDialog({
+      title: `تبعت إنذار لـ ${absent.length} غايب؟`,
+      body: `كل واحد غاب عن «${cur.name}» هيتسجّل عليه إنذار، ويوصله إيميل بيه لو كاتب إيميله. اللي واخد إنذار قبل كده هيتسجّل عليه التاني من غير حظر، وهقولك على أساميهم عشان تقرر.`,
+      ok: "ابعت الإنذار",
+      danger: true,
+    });
+    if (!ok) return;
+    setWarning(true);
+    try {
+      const out = await rpc<{ warned: number; emailed: number; had_warning: number; had_names: string[]; skipped: number }>("staff_form_warn_absent", { p_form: id, p_session: cur.id, p_ids: absent.map((r) => r.id) });
+      toast(`اتسجّل ${out.warned} إنذار · ${out.emailed} إيميل اتبعت${out.skipped ? ` · ${out.skipped} اتنذروا قبل كده عن الموعد ده` : ""}`, "ok");
+      if (out.had_warning) toast(`${out.had_warning} عندهم إنذار قبل كده: ${out.had_names.join("، ")}. لو عايز تحظرهم، من «المحظورين».`, "info");
+    } catch (e) {
+      toast(errorText(e), "error");
+    } finally {
+      setWarning(false);
+    }
+  };
   const absentMsg = `أهلاً، معاك فريق BuildX HUE. افتقدناك النهارده في «${cur.name}» من «${data.form.title_ar}». كله تمام؟`;
 
   return (
@@ -414,6 +436,13 @@ export function FormAttendance({ id, me }: { id: string; me?: StaffRow }) {
             غايبين
           </Chip>
         </div>
+        {show === "out" && absent.length > 0 && me && can(me, "forms") && (
+          <div className="mt-3">
+            <Button size="sm" variant="danger" icon="alert" loading={warning} onClick={() => void warnAbsent()} data-testid="absent-warn">
+              ابعت إنذار للغايبين ({absent.length})
+            </Button>
+          </div>
+        )}
         {show === "out" && absent.some((r) => r.phone) && (
           <div className="mt-3 flex flex-wrap gap-2">
             {me && can(me, "whatsapp") && (

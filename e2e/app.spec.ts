@@ -2972,6 +2972,196 @@ test("expo visit responses: accepted list as Excel, WhatsApp acceptance with the
   expect((patches[0] as { external_done_at: string }).external_done_at).toMatch(/^\d{4}-/);
 });
 
+test("responses: an Excel of only who came (QR scanned), with how many times and when", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await signInAsOwner(page);
+  const form = {
+    id: "f1",
+    slug: "workshop",
+    title_ar: "ورشة",
+    title_en: null,
+    intro_ar: null,
+    intro_en: null,
+    success_ar: null,
+    success_en: null,
+    team: null,
+    open: true,
+    opens_at: null,
+    closes_at: null,
+    max_responses: null,
+    listed: true,
+    archived: false,
+    created_at: at(100),
+    accepted_ar: null,
+    accepted_url: null,
+    delegation: null,
+    capacity: null,
+    event_at: null,
+    payment: null,
+    attendance: { on: true, sessions: [{ id: "s1", name: "محاضرة 1", at: null, only: null }] },
+    fields: [
+      { id: "n", type: "name", label_ar: "الاسم", required: true },
+      { id: "p", type: "phone", label_ar: "الموبايل", required: true },
+    ],
+  };
+  const names = ["منى عادل", "علي حسن", "سارة محمود", "كريم سامي"];
+  const rows = names.map((name, i) => ({
+    id: `r${i}`,
+    form_id: "f1",
+    ref: `F-0000000${i}`,
+    answers: { n: name, p: `+20101000000${i}` },
+    name,
+    phone: `+20101000000${i}`,
+    email: null,
+    locale: "ar",
+    status: i === 3 ? "new" : "accepted",
+    note: null,
+    external_done_at: null,
+    member_no: null,
+    accepted_at: null,
+    checked_in_at: null,
+    messaged_at: null,
+    pass: `PASS${i}`,
+    paid_at: null,
+    paid_amount: null,
+    paid_method: null,
+    tags: [],
+    created_at: at(500 - i),
+  }));
+  await page.route(/\/rest\/v1\/forms/, (route) =>
+    route.fulfill({
+      json: (route.request().headers().accept ?? "").includes("vnd.pgrst.object") ? form : [form],
+    }),
+  );
+  await page.route(/\/rest\/v1\/form_responses/, (route) => route.fulfill({ json: rows }));
+  // The first came twice, the second once; the third was accepted but never scanned.
+  await page.route(/\/rest\/v1\/form_attendance/, (route) =>
+    route.fulfill({
+      json: [
+        { response_id: "r0", at: at(120) },
+        { response_id: "r0", at: at(20) },
+        { response_id: "r1", at: at(60) },
+      ],
+    }),
+  );
+  await page.goto("/app/#/staff/forms/f1/responses");
+  const download = page.waitForEvent("download");
+  await page.getByTestId("export-attended").click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^buildx-workshop-attended-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  const text = readFileSync((await file.path())!).toString("utf8");
+  expect(text).toContain("منى عادل");
+  expect(text).toContain("علي حسن");
+  expect(text).not.toContain("سارة محمود");
+  expect(text).not.toContain("كريم سامي");
+  expect(text).toContain("مرات الحضور");
+  expect(errors).toEqual([]);
+});
+
+test("teams: friends stay together, everyone else is spread into even teams of 4 named A1, A2…", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await signInAsOwner(page);
+  const form = {
+    id: "f1",
+    slug: "teams",
+    title_ar: "تيمات",
+    title_en: null,
+    intro_ar: null,
+    intro_en: null,
+    success_ar: null,
+    success_en: null,
+    team: null,
+    open: true,
+    opens_at: null,
+    closes_at: null,
+    max_responses: null,
+    listed: true,
+    archived: false,
+    created_at: at(100),
+    accepted_ar: null,
+    accepted_url: null,
+    delegation: null,
+    capacity: null,
+    event_at: null,
+    payment: null,
+    attendance: null,
+    fields: [
+      { id: "n", type: "name", label_ar: "الاسم", required: true },
+      { id: "p", type: "phone", label_ar: "الموبايل", required: true },
+      { id: "fr", type: "friend", label_ar: "صاحبك", required: false },
+    ],
+  };
+  // Ten accepted and one refused; طالب 2 named طالب 1, and طالب 3 named طالب 2.
+  const rows = Array.from({ length: 11 }, (_, i) => ({
+    id: `r${i}`,
+    form_id: "f1",
+    ref: `F-${String(i).padStart(8, "0")}`,
+    answers: {
+      n: `طالب ${i + 1}`,
+      p: `+2010100000${String(i).padStart(2, "0")}`,
+      ...(i === 1 ? { fr: "F-00000000" } : i === 2 ? { fr: "F-00000001" } : {}),
+    },
+    name: `طالب ${i + 1}`,
+    phone: `+2010100000${String(i).padStart(2, "0")}`,
+    email: null,
+    locale: "ar",
+    status: i === 10 ? "rejected" : "accepted",
+    note: null,
+    external_done_at: null,
+    member_no: null,
+    accepted_at: null,
+    checked_in_at: null,
+    messaged_at: null,
+    pass: null,
+    paid_at: null,
+    paid_amount: null,
+    paid_method: null,
+    tags: [],
+    created_at: at(500 - i),
+  }));
+  const saved: Record<string, string[]> = {};
+  await page.route(/\/rest\/v1\/forms/, (route) =>
+    route.fulfill({
+      json: (route.request().headers().accept ?? "").includes("vnd.pgrst.object") ? form : [form],
+    }),
+  );
+  await page.route(/\/rest\/v1\/form_responses/, (route) => {
+    if (route.request().method() === "PATCH") {
+      const id = new URL(route.request().url()).searchParams.get("id")!.replace("eq.", "");
+      const body = route.request().postDataJSON() as { tags: string[] };
+      saved[id] = body.tags;
+      return route.fulfill({ json: { ...rows.find((r) => r.id === id), ...body } });
+    }
+    return route.fulfill({ json: rows });
+  });
+  await page.goto("/app/#/staff/forms/f1/responses");
+  await page.getByTestId("teams-open").click();
+  const sheet = page.getByTestId("teams-sheet");
+  const preview = page.getByTestId("teams-preview");
+  // 10 accepted in teams of 4 → 3 teams (4, 3, 3).
+  await expect(preview.locator("p.font-bold")).toHaveText([/^A1/, /^A2/, /^A3/]);
+  await expect(sheet.getByTestId("teams-save")).toHaveText(/3 تيم/);
+  await page.getByTestId("teams-shuffle").click();
+  await page.getByTestId("teams-save").click();
+  await expect.poll(() => Object.keys(saved).length).toBe(10);
+  const team = (i: number) => saved[`r${i}`]?.[0];
+  expect(team(0)).toMatch(/^تيم A[123]$/);
+  expect(team(1)).toBe(team(0));
+  expect(team(2)).toBe(team(0));
+  const sizes = Object.values(saved).reduce<Record<string, number>>(
+    (m, t) => ((m[t[0]] = (m[t[0]] ?? 0) + 1), m),
+    {},
+  );
+  expect(Object.values(sizes).sort()).toEqual([3, 3, 4]);
+  expect(saved.r10).toBeUndefined();
+  await expect(page.getByTestId("group-chips")).toContainText("تيم A1");
+  expect(errors).toEqual([]);
+});
+
 test("expo delegation: accepting registers the student with a number, and the delegation list goes out as PDF and Excel", async ({
   page,
 }) => {
@@ -7075,6 +7265,11 @@ test("QR attendance from a form: turned on in the editor with a session for one 
       ],
     }),
   );
+  const warned: unknown[] = [];
+  await page.route(/\/rest\/v1\/rpc\/staff_form_warn_absent/, (route) => {
+    warned.push(route.request().postDataJSON());
+    return route.fulfill({ json: { warned: 1, emailed: 1, had_warning: 0, had_names: [], skipped: 0 } });
+  });
   await page.route(/\/rest\/v1\/rpc\/staff_form_mark/, (route) => {
     const b = route.request().postDataJSON() as {
       p_code: string | null;
@@ -7156,6 +7351,13 @@ test("QR attendance from a form: turned on in the editor with a session for one 
   await expect(page.getByTestId("attendance-row")).toContainText("بسمة علي");
   await expect(page.getByRole("button", { name: "انسخ الغايبين وأرقامهم" })).toBeVisible();
   await expect(page.getByTestId("absent-whatsapp")).toBeVisible();
+  // A warning for who missed the session (recorded, and an email).
+  await page.getByTestId("absent-warn").click();
+  await page.locator('[role="dialog"] button', { hasText: "ابعت الإنذار" }).click();
+  await expect(page.getByText("اتسجّل 1 إنذار · 1 إيميل اتبعت")).toBeVisible();
+  expect(warned).toHaveLength(1);
+  expect((warned[0] as { p_ids: string[]; p_form: string }).p_form).toBe("f1");
+  expect((warned[0] as { p_ids: string[] }).p_ids).toHaveLength(1);
 
   // Someone on the waiting list isn't expected, and scanning them stops: not marked present unless let in.
   await expect(page.getByTestId("attendance-row").filter({ hasText: "دينا فؤاد" })).toHaveCount(0);
@@ -9422,7 +9624,12 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   await page.route(/\/rest\/v1\/form_responses/, (route) => route.fulfill({ json: rows }));
   // The first two were scanned at the door.
   await page.route(/\/rest\/v1\/form_attendance/, (route) =>
-    route.fulfill({ json: [{ response_id: "r0" }, { response_id: "r1" }] }),
+    route.fulfill({
+      json: [
+        { response_id: "r0", at: "2026-11-05T09:00:00Z" },
+        { response_id: "r1", at: "2026-11-06T09:00:00Z" },
+      ],
+    }),
   );
   // The first one already has this event's certificate.
   await page.route(/\/rest\/v1\/certificates/, (route) => {
@@ -9515,6 +9722,98 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   for (const s of ["طلب احتساب غياب بعذر", "Drone Day", "طالب 1", "طالب 2"])
     expect(await text()).toContain(s);
   expect(await text()).not.toContain("طالب 3");
+
+  // The absence request, signed by the founder (or their deputy): for the students a count and a
+  // blank list they write their names in; for the organizing team their names, each one signs.
+  await sheet.locator("button", { hasText: "طلب رفع غياب" }).click();
+  await expect(page.getByTestId("absence-from-0")).toHaveValue("2026-11-05");
+  await sheet.locator("button", { hasText: "ورشة عمل" }).click();
+  await page.getByTestId("absence-start-0").fill("10:00");
+  await page.getByTestId("absence-end-0").fill("14:30");
+  await expect(page.getByTestId("absence-lists")).toContainText("05/11: 1");
+  await page.getByTestId("absence-to-name").fill("د. اسم تجريبي");
+  await page.getByTestId("absence-sign-name").fill("مؤسس تجريبي");
+  await page.evaluate(() => {
+    const w = window as unknown as { absence: string[] };
+    w.absence = [];
+    new MutationObserver(() =>
+      document
+        .querySelectorAll<HTMLElement>('[data-testid="absence-page"]')
+        .forEach((p) => w.absence.push(p.innerText)),
+    ).observe(document.body, { childList: true, subtree: true });
+  });
+  const absenceText = async () => {
+    const t = (await page.evaluate(() =>
+      [...new Set((window as unknown as { absence: string[] }).absence)].join("\n"),
+    )) as string;
+    await page.evaluate(() => ((window as unknown as { absence: string[] }).absence = []));
+    return t;
+  };
+  file = page.waitForEvent("download");
+  await page.getByTestId("absence-make").click();
+  const absence = await file;
+  expect(absence.suggestedFilename()).toMatch(/^buildx-absence-request-drone-day-.*\.pdf$/);
+  if (process.env.SAVE_TRIP) copyFileSync((await absence.path())!, `${process.env.SAVE_TRIP}/absence.pdf`);
+  let abs = await absenceText();
+  for (const s of [
+    "د. اسم تجريبي",
+    "وكيل كلية الذكاء الاصطناعي والمعلومات",
+    "عدد (1) من الطلاب",
+    "طالب 1",
+    "05/11/2026",
+    "10:00 صباحًا",
+    "2:30 ظهرًا",
+    "كشف بأسماء الطلاب المشاركين",
+    "مؤسس فريق BuildX HUE",
+    "أو من ينوب عنه",
+    "مؤسس تجريبي",
+    "أ.د/ د. اسم تجريبي",
+  ])
+    expect(abs).toContain(s);
+  // The students' list: who was scanned present that day, no signature column.
+  expect(abs).not.toContain("طالب 2");
+  expect(abs.split("كشف بأسماء")[1]).not.toContain("التوقيع\n");
+
+  // Another day: each period has its own list (who came then).
+  await page.getByTestId("absence-add").click();
+  await page.getByTestId("absence-from-1").fill("2026-11-06");
+  await expect(page.getByTestId("absence-lists")).toContainText("06/11: 1");
+  file = page.waitForEvent("download");
+  await page.getByTestId("absence-make").click();
+  await file;
+  abs = await absenceText();
+  const lists = abs.split("كشف بأسماء الطلاب المشاركين").slice(1);
+  expect(lists).toHaveLength(2);
+  expect(lists[0]).toContain("الفترة الأولى");
+  expect(lists[0]).toContain("طالب 1");
+  expect(lists[0]).not.toContain("طالب 2");
+  expect(lists[1]).toContain("الفترة الثانية");
+  expect(lists[1]).toContain("طالب 2");
+  expect(lists[1]).not.toContain("طالب 1");
+  // An organizer marked among who came is left out of the students' list.
+  await page.getByTestId("absence-pick-organizers").locator("summary").click();
+  await page.getByTestId("absence-pick-organizers").getByRole("button", { name: "طالب 2" }).click();
+  await expect(page.getByTestId("absence-lists")).toContainText("06/11: 0");
+
+  await sheet.locator("button", { hasText: "تيم التنظيم" }).click();
+  await expect(page.getByTestId("absence-team")).toHaveValue("طالب 2");
+  // The team's own period, picked by hand.
+  await page.getByTestId("absence-from-0").fill("2026-11-10");
+  await page.getByTestId("absence-team").fill("منظم أول - 2021001\nمنظم تاني\nمنظم تالت");
+  file = page.waitForEvent("download");
+  await page.getByTestId("absence-make").click();
+  await file;
+  abs = await absenceText();
+  for (const s of [
+    "أعضاء فريق التنظيم",
+    "كشف بأسماء فريق التنظيم",
+    "منظم أول",
+    "2021001",
+    "منظم تالت",
+    "10/11/2026",
+    "التوقيع",
+  ])
+    expect(abs).toContain(s);
 
   // The report: what happened and the numbers.
   await sheet.locator("button", { hasText: "تقرير" }).click();

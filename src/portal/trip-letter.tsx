@@ -33,6 +33,7 @@ import {
   type Settings,
   type TripPerson,
 } from "@/components/letters/bus-request";
+import { ABSENCE_ROWS, AbsenceLetterPage, AbsenceListPage, absenceReason, inPeriod, teamRows, type Absence, type AbsenceKind, type AbsencePeriod, type AbsenceRow, type AbsenceTo } from "@/components/letters/absence-request";
 import { siteImageUrl } from "@/lib/site-content";
 import { can, errorText, must, rpc, sb, today, type StaffRow } from "./core";
 import { imagesReady, verifyUrl } from "./certificate";
@@ -46,18 +47,30 @@ export type { TripPerson } from "@/components/letters/bus-request";
 /** One choice of who's going: a key, a label and the people. */
 export type TripSet = [string, string, TripPerson[]];
 
-type Tab = "bus" | "excuse" | "report" | "money" | "certs";
+type Tab = "bus" | "excuse" | "absence" | "report" | "money" | "certs";
 const TABS: [Tab, string][] = [
   ["bus", "أتوبيس"],
   ["excuse", "اعتذار محاضرات"],
+  ["absence", "طلب رفع غياب"],
   ["report", "تقرير"],
   ["money", "حسابات"],
   ["certs", "شهادات"],
 ];
 type Photo = { image_path: string; tags: string[] };
+/** What the event was, for the absence request (a workshop's days say the hours). */
+/** A period as a short label for the sheet: «29/11» or «24/10–06/11». */
+const dmyShort = (p: AbsencePeriod) => {
+  const d = (x: string) => x.slice(8, 10) + "/" + x.slice(5, 7);
+  return p.to && p.to > p.from ? `${d(p.from)}–${d(p.to)}` : d(p.from);
+};
+const ABSENCE_KINDS: [AbsenceKind, string][] = [
+  ["workshop", "ورشة عمل"],
+  ["expo", "معرض"],
+  ["event", "فعالية"],
+];
 const num = (v: string) => Math.max(0, Math.min(10_000_000, Number(v.replace(/[^\d.]/g, "")) || 0));
 
-export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabel, buses: busSplit, stats, feedback, onClose }: {
+export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabel, buses: busSplit, stats, feedback, kind, sessions, onClose }: {
   me?: StaffRow;
   /** "form:<id>" or "event:<id>". */
   letterKey: string;
@@ -79,6 +92,10 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
   stats?: ReportStats & { fee?: number | null };
   /** What attendees said (events). */
   feedback?: ReportFeedback | null;
+  /** What it is, for the absence request (a workshop's days say the hours). */
+  kind?: AbsenceKind;
+  /** A form's attendance sessions: their days and start times fill the absence request. */
+  sessions?: { at?: string | null }[];
   onClose: () => void;
 }) {
   const saved = useAsync(() => rpc<{ settings: Partial<Settings>; letter: Partial<Letter> }>("staff_trip_letter", { p_key: letterKey }), [letterKey]);
@@ -123,6 +140,81 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
   const buses = busesFor(people.length + sup, s.seats);
   const putL = <K extends keyof Letter>(k: K, v: Letter[K]) => setL({ ...l, [k]: v });
   const putS = <K extends keyof Settings>(k: K, v: Settings[K]) => setS({ ...s, [k]: v });
+
+  // The absence request: saved per form/event; first time, from the form's sessions or the event's day.
+  const cairo = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", ...o }).format(new Date(iso));
+  const allSessions: AbsencePeriod[] = (sessions ?? [])
+    .filter((x): x is { at: string } => !!x.at)
+    .map((x) => {
+      const start = cairo(x.at, { hour: "2-digit", minute: "2-digit", hour12: false });
+      const end = cairo(new Date(new Date(x.at).getTime() + 2 * 3600_000).toISOString(), { hour: "2-digit", minute: "2-digit", hour12: false });
+      return { from: cairo(x.at, { year: "numeric", month: "2-digit", day: "2-digit" }), start, end };
+    });
+  // The days that already happened (a request comes after the fact); all of them if none has yet.
+  const cairoToday = cairo(new Date().toISOString(), { year: "numeric", month: "2-digit", day: "2-digit" });
+  const pastSessions = allSessions.filter((x) => x.from <= cairoToday);
+  const fromSessions = pastSessions.length ? pastSessions : allSessions;
+  const ab: Absence = { mode: "students", ...(l.absence ?? { kind: kind ?? "event", periods: fromSessions.length ? fromSessions : [{ from: l.date || "" }] }) };
+  const putAb = (p: Partial<Absence>) => putL("absence", { ...ab, ...p });
+  // The organizing team has its own days (the team picks them); the students' come from the sessions.
+  const curPeriods: AbsencePeriod[] = ab.mode === "team" ? (ab.team_periods ?? [{ ...(ab.periods[0] ?? { from: l.date || "" }) }]) : ab.periods;
+  const putPeriods = (periods: AbsencePeriod[]) => putAb(ab.mode === "team" ? { team_periods: periods } : { periods });
+  const setPeriod = (i: number, p: Partial<AbsencePeriod>) => putPeriods(curPeriods.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  const abView: Absence = { ...ab, periods: curPeriods };
+  // Each period has its own list: the organizing team's names (they sign next to them), or the
+  // students who were scanned present then (with their university IDs), by name.
+  const abTeam = teamRows(ab.team);
+  const abPeriods = curPeriods.filter((x) => x.from);
+  // The organizers are left out of the students' lists (they get their own request).
+  const nameKey = (n: string) =>
+    n
+      .replace(/[\u064B-\u065F\u0640]/g, "")
+      .replace(/[إأآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  const organizers = new Set(abTeam.map((r) => nameKey(r.name)));
+  const isOrganizer = (x: TripPerson) => organizers.has(nameKey(x.name));
+  const toggleOrganizer = (x: TripPerson) => {
+    const lines = (ab.team ?? "").split("\n").filter((ln) => ln.trim());
+    const next = isOrganizer(x) ? lines.filter((ln) => nameKey(teamRows(ln)[0]?.name ?? "") !== nameKey(x.name)) : [...lines, x.sid ? `${x.name} - ${x.sid}` : x.name];
+    putAb({ team: next.join("\n") });
+  };
+  const cameIn = (x: TripPerson, p: AbsencePeriod) => !x.days?.length || x.days.some((d) => inPeriod(d, p));
+  const abLists: AbsenceRow[][] = abPeriods.map((p) =>
+    ab.mode === "team"
+      ? abTeam
+      : there
+          .filter((x) => cameIn(x, p) && !isOrganizer(x))
+          .map((x) => ({ name: x.name, sid: x.sid || undefined }))
+          .sort((a, b) => a.name.localeCompare(b.name, "ar")),
+  );
+  const abPages = abLists.flatMap((rows, pi) => {
+    const n = Math.max(1, Math.ceil(rows.length / ABSENCE_ROWS));
+    return Array.from({ length: n }, (_, i) => ({ pi, rows: rows.slice(i * ABSENCE_ROWS, (i + 1) * ABSENCE_ROWS), from: i * ABSENCE_ROWS, pageNo: i + 1, pages: n, last: i === n - 1 }));
+  });
+  const abCount = abLists.reduce((m, l) => Math.max(m, l.length), 0);
+  const abTo: AbsenceTo = {
+    title: s.ab_title || "السيد الأستاذ الدكتور/",
+    name: s.ab_name || "",
+    role: s.ab_role || "وكيل كلية الذكاء الاصطناعي والمعلومات",
+    signRole: s.ab_sign_role || "مؤسس فريق BuildX HUE",
+    // Whoever signs that day writes their name: the field stays empty unless typed in.
+    signName: s.ab_sign_name ?? "",
+  };
+  const loadTeam = async () => {
+    try {
+      const rows = (await sb().from("staff").select("full_name").eq("active", true).order("full_name").then(must)) as { full_name: string }[];
+      const have = new Set(abTeam.map((r) => r.name));
+      const add = rows.map((r) => r.full_name.trim()).filter((n) => n && !have.has(n));
+      putAb({ team: [...(ab.team?.trim() ? [ab.team.trim()] : []), ...add].join("\n") });
+      toast(add.length ? `اتضاف ${add.length} من الفريق` : "كلهم موجودين", "ok");
+    } catch (e) {
+      toast(errorText(e), "error");
+    }
+  };
 
   // The names: one list, or a list per bus (with who's in charge) once they're split.
   const onBus = (id: string) => busSplit?.current[id] ?? 0;
@@ -200,6 +292,8 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
     if (!l.event.trim()) return toast("اكتب اسم الفعالية", "error");
     if (what === "bus" && !people.length) return toast("مفيش حد في الاختيار ده", "error");
     if (what === "excuse" && !there.length) return toast("لسه محدش اتسجّل حضوره", "error");
+    if (what === "absence" && !curPeriods.some((x) => x.from)) return toast("حدد يوم الغياب", "error");
+    if (what === "absence" && !abCount) return toast(ab.mode === "team" ? "اكتب أسامي تيم التنظيم" : "لسه محدش اتعمله سكان حضور في الأيام دي", "error");
     if (what === "bus" && (!s.to_name.trim() || !s.sign1_name.trim())) return toast("اكتب اسم العميد (المرسَل إليه والتوقيع)", "error");
     setBusy(true);
     // Keep this event's details and the shared names for next time.
@@ -210,7 +304,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
       const nodes = Array.from(box.current?.children ?? []) as HTMLElement[];
       if (!nodes.length) throw new Error("render");
       await imagesReady(nodes);
-      const name = what === "bus" ? "bus-request" : what === "excuse" ? "lecture-excuse" : "event-report";
+      const name = what === "bus" ? "bus-request" : what === "excuse" ? "lecture-excuse" : what === "absence" ? "absence-request" : "event-report";
       await saveNodesAsPdf(nodes, `buildx-${name}-${slug}-${today()}.pdf`, { landscape: false, widthPx: 1588 });
     } catch (e) {
       toast(errorText(e), "error");
@@ -433,6 +527,117 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
           </>
         )}
 
+        {tab === "absence" && (
+          <>
+            <p className="rounded-xl bg-cyan/10 px-3 py-2 text-sm text-ice" data-testid="absence-note">
+              طلب لوكيل الكلية برفع الغياب عن أيام الفعالية، بنفس شكل ورق الكلية: ورقة باسم كل واحد يقدّمها بنفسه، أو ورقة لاسم واحد.
+            </p>
+            <Field label="الفعالية كانت">
+              <div className="flex flex-wrap gap-2">
+                {ABSENCE_KINDS.map(([k, label]) => (
+                  <Chip key={k} active={ab.kind === k} onClick={() => putAb({ kind: k })}>
+                    {label}
+                  </Chip>
+                ))}
+              </div>
+            </Field>
+            <Field label="اسم الفعالية (زي ما هيتكتب في الطلب)">
+              <Input value={l.event} maxLength={140} onChange={(e) => putL("event", e.target.value)} />
+            </Field>
+            <Field label="الطلب لمين">
+              <div className="flex flex-wrap gap-2">
+                <Chip active={ab.mode === "team"} onClick={() => putAb({ mode: "team" })} count={abTeam.length}>
+                  تيم التنظيم
+                </Chip>
+                <Chip active={ab.mode !== "team"} onClick={() => putAb({ mode: "students" })}>
+                  الطلبة
+                </Chip>
+              </div>
+            </Field>
+            <div className="grid gap-2" data-testid="absence-periods">
+              <p className="text-sm font-semibold text-chalk">{ab.mode === "team" ? "أيام تيم التنظيم (الفترة اللي تختارها)" : ab.kind === "workshop" ? "أيام الورشة ومواعيدها" : "أيام الغياب"}</p>
+              {curPeriods.map((x, i) => (
+                <div key={i} className="grid gap-2 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-[1fr_1fr_auto] [&>*]:min-w-0">
+                  <Field label="يوم">
+                    <Input type="date" dir="ltr" value={x.from} onChange={(e) => setPeriod(i, { from: e.target.value })} data-testid={`absence-from-${i}`} />
+                  </Field>
+                  <Field label="لحد يوم (لو أكتر من يوم)">
+                    <Input type="date" dir="ltr" value={x.to ?? ""} min={x.from || undefined} onChange={(e) => setPeriod(i, { to: e.target.value || undefined })} />
+                  </Field>
+                  <IconButton icon="trash" label="شيل اليوم ده" disabled={curPeriods.length <= 1} onClick={() => putPeriods(curPeriods.filter((_, j) => j !== i))} />
+                  {ab.kind === "workshop" && (
+                    <div className="grid grid-cols-2 gap-2 sm:col-span-2 [&>*]:min-w-0">
+                      <Field label="من الساعة">
+                        <Input type="time" dir="ltr" value={x.start ?? ""} onChange={(e) => setPeriod(i, { start: e.target.value || undefined })} data-testid={`absence-start-${i}`} />
+                      </Field>
+                      <Field label="إلى الساعة">
+                        <Input type="time" dir="ltr" value={x.end ?? ""} onChange={(e) => setPeriod(i, { end: e.target.value || undefined })} data-testid={`absence-end-${i}`} />
+                      </Field>
+                    </div>
+                  )}
+                </div>
+              ))}
+              <Button size="sm" icon="plus" disabled={curPeriods.length >= 8} onClick={() => putPeriods([...curPeriods, { from: "" }])} data-testid="absence-add">
+                يوم / فترة تانية
+              </Button>
+            </div>
+            <Field label="السبب" hint="سيبه فاضي وهيتكتب لوحده حسب نوع الفعالية.">
+              <Textarea value={ab.reason ?? ""} maxLength={600} className="min-h-20" placeholder={absenceReason(ab.kind, l.event, ab.mode)} onChange={(e) => putAb({ reason: e.target.value })} />
+            </Field>
+            {ab.mode === "team" ? (
+              <Field label="أسامي تيم التنظيم" hint="اسم في كل سطر، ولو حابب الرقم الجامعي بعد شَرطة: «محمد أحمد - 2023123». كل واحد هيمضي قدام اسمه.">
+                <Textarea value={ab.team ?? ""} maxLength={4000} className="min-h-28" onChange={(e) => putAb({ team: e.target.value })} data-testid="absence-team" />
+                <Button size="sm" icon="users" className="mt-2" onClick={() => void loadTeam()} data-testid="absence-load-team">
+                  هات أسامي الفريق من التطبيق
+                </Button>
+              </Field>
+            ) : null}
+            {there.length > 0 && (
+              <details className="rounded-2xl border border-[var(--line)] p-3" open={ab.mode === "team"} data-testid="absence-pick-organizers">
+                <summary className="cursor-pointer text-sm font-semibold text-chalk">
+                  علّم المنظمين من اللي حضروا ({there.filter(isOrganizer).length}) — بيتشالوا من كشف الطلبة وبيطلعلهم طلب لوحدهم
+                </summary>
+                <div className="mt-2 flex max-h-56 flex-wrap gap-1.5 overflow-y-auto">
+                  {there.map((x) => (
+                    <Chip key={x.id} active={isOrganizer(x)} onClick={() => toggleOrganizer(x)}>
+                      {x.name}
+                    </Chip>
+                  ))}
+                </div>
+              </details>
+            )}
+            {ab.mode !== "team" && (
+              <p className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm text-chalk" data-testid="absence-lists">
+                كشف لكل فترة بأسامي اللي اتعملهم سكان حضور فيها وأرقامهم الجامعية (من غير توقيع):{" "}
+                {abPeriods.map((p, i) => `${dmyShort(p)}: ${abLists[i]?.length ?? 0}`).join(" · ") || "حدد الأيام"}
+              </p>
+            )}
+            <div className="grid gap-3 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-3 [&>*]:min-w-0">
+              <Field label="اللقب">
+                <Input value={abTo.title} maxLength={60} onChange={(e) => putS("ab_title", e.target.value)} />
+              </Field>
+              <Field label="اسم المرسَل إليه">
+                <Input value={s.ab_name ?? ""} maxLength={80} onChange={(e) => putS("ab_name", e.target.value)} data-testid="absence-to-name" />
+              </Field>
+              <Field label="صفته">
+                <Input value={abTo.role} maxLength={120} onChange={(e) => putS("ab_role", e.target.value)} />
+              </Field>
+            </div>
+            <div className="grid gap-3 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-2 [&>*]:min-w-0">
+              <Field label="التوقيع تحت (صفته)" hint="«أو من ينوب عنه» بتتكتب تحتها لوحدها.">
+                <Input value={abTo.signRole} maxLength={80} onChange={(e) => putS("ab_sign_role", e.target.value)} />
+              </Field>
+              <Field label="اسم المؤسس أو نائبه (اختياري)" hint="سيبه فاضي ويتكتب بالإيد حسب مين هيمضي.">
+                <Input value={abTo.signName} maxLength={80} onChange={(e) => putS("ab_sign_name", e.target.value)} data-testid="absence-sign-name" />
+              </Field>
+            </div>
+            <p className="text-xs text-fog">الطلب + {abPages.length} صفحة كشوف · A4. اللي تكتبه بيتحفظ للمرة الجاية.</p>
+            <Button variant="primary" icon="download" loading={busy} onClick={() => void make("absence")} data-testid="absence-make">
+              نزّل طلب رفع الغياب PDF ({abCount})
+            </Button>
+          </>
+        )}
+
         {tab === "report" && (
           <>
             {eventFields}
@@ -590,6 +795,27 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                 <ExcuseLetterPage s={s} l={l} count={there.length} />
                 {excusePages.map((pg, i) => (
                   <ListPage key={i} s={s} l={l} people={pg.chunk} from={pg.from} pageNo={i + 1} pages={excusePages.length} extraLabel={extraLabel} last={pg.last} />
+                ))}
+              </>
+            )}
+            {render === "absence" && (
+              <>
+                <AbsenceLetterPage to={abTo} a={abView} event={l.event} counts={abLists.map((x) => x.length)} date={today()} />
+                {abPages.map((pg, i) => (
+                  <AbsenceListPage
+                    key={i}
+                    to={abTo}
+                    a={abView}
+                    event={l.event}
+                    period={abPeriods[pg.pi]}
+                    periodNo={abPeriods.length > 1 ? pg.pi : undefined}
+                    rows={pg.rows}
+                    from={pg.from}
+                    pageNo={pg.pageNo}
+                    pages={pg.pages}
+                    last={pg.last}
+                    date={today()}
+                  />
                 ))}
               </>
             )}
