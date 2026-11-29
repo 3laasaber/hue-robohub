@@ -20,6 +20,7 @@ import { SendQrButton } from "./wa-qr-send";
 import { nameToEnglish } from "@/lib/translit";
 import { FormPdfSheet } from "./form-pdf";
 import { TripLetterSheet, type TripSet } from "./trip-letter";
+import { cairoDay } from "@/components/letters/absence-request";
 import { TEAM_TAG, isTeamTag, makeTeams, teamName } from "@/lib/teams";
 
 /** The bus a person is on, from their groups («أتوبيس 2» → 2), or 0. */
@@ -1339,15 +1340,19 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
   const [pdfOpen, setPdfOpen] = useState(false);
   const [busOpen, setBusOpen] = useState(!!openTrip);
   // Who was really there (their QR scanned at any check), for the event's papers.
-  const attendedIds = useAsync(
-    async () =>
-      busOpen
-        ? new Set(
-            ((await sb().from("form_attendance").select("response_id, form_responses!inner(form_id)").eq("form_responses.form_id", id).eq("present", true).limit(50000).then(must)) as { response_id: string }[]).map(
-              (m) => m.response_id,
-            ),
-          )
-        : null,
+  // Who was really there (their QR scanned at any check), and on which days (Cairo), for the event's papers.
+  const attendedDays = useAsync(
+    async () => {
+      if (!busOpen) return null;
+      const marks = (await sb().from("form_attendance").select("response_id, at, form_responses!inner(form_id)").eq("form_responses.form_id", id).eq("present", true).limit(50000).then(must)) as { response_id: string; at: string | null }[];
+      const days = new Map<string, Set<string>>();
+      for (const m of marks) {
+        const d = days.get(m.response_id) ?? new Set<string>();
+        if (m.at) d.add(cairoDay(m.at));
+        days.set(m.response_id, d);
+      }
+      return days;
+    },
     [busOpen, id],
   );
   const list = useMemo(
@@ -1465,8 +1470,21 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
   // The bus letter: who's going (accepted, everyone not refused, or a group), with a short third
   // column for the gate list (faculty, year or university ID) when the form asks for one.
   const tripExtra = form.fields.find((fl) => (fl.type === "text" || fl.type === "select" || fl.type === "member") && /(الكلية|الفرقة|السنة|الرقم الجامعي|كود)/.test(fl.label_ar));
-  const tripPerson = (r: Response) => ({ id: r.id, name: r.name ?? r.ref, phone: r.phone, extra: tripExtra ? show(r.answers[tripExtra.id]) : null });
-  const thereIds = attendedIds.data;
+  // Their university ID and the days they came (for the absence request's lists).
+  const idQ = form.fields.find(
+    (fl) =>
+      ["text", "number", "member"].includes(fl.type) &&
+      (/(الرقم الجامعي|رقم جامعي|الكود الجامعي|كود الطالب|university\s*id|student\s*id|^\s*id\s*$)/i.test(fl.label_ar) || /(university\s*id|student\s*id|^\s*id\s*$)/i.test(fl.label_en ?? "")),
+  );
+  const tripPerson = (r: Response) => ({
+    id: r.id,
+    name: r.name ?? r.ref,
+    phone: r.phone,
+    extra: tripExtra ? show(r.answers[tripExtra.id]) : null,
+    sid: idQ ? show(r.answers[idQ.id]) || null : null,
+    days: [...(attendedDays.data?.get(r.id) ?? []), ...(r.checked_in_at ? [cairoDay(r.checked_in_at)] : [])],
+  });
+  const thereIds = attendedDays.data;
   const tripSets: TripSet[] = [
     ...(thereIds?.size ? [["attended", "اللي حضروا فعلًا", data.responses.filter((r) => thereIds.has(r.id)).map(tripPerson)] as TripSet] : []),
     ...(data.responses.some((r) => r.status === "accepted") ? [["accepted", "المقبولين", data.responses.filter((r) => r.status === "accepted").map(tripPerson)] as TripSet] : []),

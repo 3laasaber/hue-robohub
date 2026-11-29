@@ -9,6 +9,7 @@ import type { SiteItem } from "@/lib/site-content";
 import { can, downloadCsv, errorText, fmt, must, rpc, sb, today, type StaffRow } from "./core";
 import { Scanner } from "./scanner";
 import { TripLetterSheet } from "./trip-letter";
+import { cairoDay } from "@/components/letters/absence-request";
 import { sendOnWhatsApp } from "./wa-handoff";
 import { SendQrButton } from "./wa-qr-send";
 import { whatsappLink } from "@/lib/contact";
@@ -168,7 +169,7 @@ function RsvpRegistrations({ id, me, offerForm, onLinked }: { id: string; me?: S
     }
   };
 
-  const person = (r: Reg) => ({ id: r.id, name: r.full_name, phone: r.phone, extra: r.faculty });
+  const person = (r: Reg) => ({ id: r.id, name: r.full_name, phone: r.phone, extra: r.faculty, days: r.checked_in_at ? [cairoDay(r.checked_in_at)] : [] });
   const exportCsv = () =>
     downloadCsv(`buildx-event-${today()}.csv`, [
       ["التذكرة", "الاسم", "الموبايل", "الإيميل", "الكلية", "الحالة", "دخل", "سجّل"],

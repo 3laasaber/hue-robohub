@@ -33,7 +33,7 @@ import {
   type Settings,
   type TripPerson,
 } from "@/components/letters/bus-request";
-import { ABSENCE_ROWS, AbsenceLetterPage, AbsenceListPage, absenceReason, teamRows, type Absence, type AbsenceKind, type AbsencePeriod, type AbsenceRow, type AbsenceTo } from "@/components/letters/absence-request";
+import { ABSENCE_ROWS, AbsenceLetterPage, AbsenceListPage, absenceReason, inPeriod, teamRows, type Absence, type AbsenceKind, type AbsencePeriod, type AbsenceRow, type AbsenceTo } from "@/components/letters/absence-request";
 import { siteImageUrl } from "@/lib/site-content";
 import { can, errorText, must, rpc, sb, today, type StaffRow } from "./core";
 import { imagesReady, verifyUrl } from "./certificate";
@@ -58,6 +58,11 @@ const TABS: [Tab, string][] = [
 ];
 type Photo = { image_path: string; tags: string[] };
 /** What the event was, for the absence request (a workshop's days say the hours). */
+/** A period as a short label for the sheet: «29/11» or «24/10–06/11». */
+const dmyShort = (p: AbsencePeriod) => {
+  const d = (x: string) => x.slice(8, 10) + "/" + x.slice(5, 7);
+  return p.to && p.to > p.from ? `${d(p.from)}–${d(p.to)}` : d(p.from);
+};
 const ABSENCE_KINDS: [AbsenceKind, string][] = [
   ["workshop", "ورشة عمل"],
   ["expo", "معرض"],
@@ -152,11 +157,24 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
   const ab: Absence = { mode: "students", ...(l.absence ?? { kind: kind ?? "event", periods: fromSessions.length ? fromSessions : [{ from: l.date || "" }] }) };
   const putAb = (p: Partial<Absence>) => putL("absence", { ...ab, ...p });
   const setPeriod = (i: number, p: Partial<AbsencePeriod>) => putAb({ periods: ab.periods.map((x, j) => (j === i ? { ...x, ...p } : x)) });
-  // The organizing team: their names (they sign next to them); the students: a count and blank lines.
+  // Each period has its own list: the organizing team's names (they sign next to them), or the
+  // students who were scanned present then (with their university IDs), by name.
   const abTeam = teamRows(ab.team);
-  const abCount = ab.mode === "team" ? abTeam.length : Math.max(0, Math.min(500, Math.round(ab.count ?? there.length)));
-  const abRows: AbsenceRow[] = ab.mode === "team" ? abTeam : Array.from({ length: abCount }, () => ({ name: "" }));
-  const abPages = Array.from({ length: Math.max(1, Math.ceil(abRows.length / ABSENCE_ROWS)) }, (_, i) => abRows.slice(i * ABSENCE_ROWS, (i + 1) * ABSENCE_ROWS));
+  const abPeriods = ab.periods.filter((x) => x.from);
+  const cameIn = (x: TripPerson, p: AbsencePeriod) => !x.days?.length || x.days.some((d) => inPeriod(d, p));
+  const abLists: AbsenceRow[][] = abPeriods.map((p) =>
+    ab.mode === "team"
+      ? abTeam
+      : there
+          .filter((x) => cameIn(x, p))
+          .map((x) => ({ name: x.name, sid: x.sid || undefined }))
+          .sort((a, b) => a.name.localeCompare(b.name, "ar")),
+  );
+  const abPages = abLists.flatMap((rows, pi) => {
+    const n = Math.max(1, Math.ceil(rows.length / ABSENCE_ROWS));
+    return Array.from({ length: n }, (_, i) => ({ pi, rows: rows.slice(i * ABSENCE_ROWS, (i + 1) * ABSENCE_ROWS), from: i * ABSENCE_ROWS, pageNo: i + 1, pages: n, last: i === n - 1 }));
+  });
+  const abCount = abLists.reduce((m, l) => Math.max(m, l.length), 0);
   const abTo: AbsenceTo = {
     title: s.ab_title || "السيد الأستاذ الدكتور/",
     name: s.ab_name || "",
@@ -253,7 +271,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
     if (what === "bus" && !people.length) return toast("مفيش حد في الاختيار ده", "error");
     if (what === "excuse" && !there.length) return toast("لسه محدش اتسجّل حضوره", "error");
     if (what === "absence" && !ab.periods.some((x) => x.from)) return toast("حدد يوم الغياب", "error");
-    if (what === "absence" && !abCount) return toast(ab.mode === "team" ? "اكتب أسامي تيم التنظيم" : "اكتب عدد الطلبة", "error");
+    if (what === "absence" && !abCount) return toast(ab.mode === "team" ? "اكتب أسامي تيم التنظيم" : "لسه محدش اتعمله سكان حضور في الأيام دي", "error");
     if (what === "bus" && (!s.to_name.trim() || !s.sign1_name.trim())) return toast("اكتب اسم العميد (المرسَل إليه والتوقيع)", "error");
     setBusy(true);
     // Keep this event's details and the shared names for next time.
@@ -552,9 +570,10 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                 </Button>
               </Field>
             ) : (
-              <Field label="عدد الطلبة" hint="الطلب بيتكتب فيه العدد، ومعاه كشف فاضي بالعدد ده يكتبوا فيه أساميهم وأرقامهم الجامعية (من غير توقيع).">
-                <Input type="number" inputMode="numeric" min={1} max={500} dir="ltr" value={String(abCount)} onChange={(e) => putAb({ count: Math.max(0, Math.min(500, Number(e.target.value) || 0)) })} data-testid="absence-count" />
-              </Field>
+              <p className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm text-chalk" data-testid="absence-lists">
+                كشف لكل فترة بأسامي اللي اتعملهم سكان حضور فيها وأرقامهم الجامعية (من غير توقيع):{" "}
+                {abPeriods.map((p, i) => `${dmyShort(p)}: ${abLists[i]?.length ?? 0}`).join(" · ") || "حدد الأيام"}
+              </p>
             )}
             <div className="grid gap-3 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-3 [&>*]:min-w-0">
               <Field label="اللقب">
@@ -575,7 +594,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                 <Input value={abTo.signName} maxLength={80} onChange={(e) => putS("ab_sign_name", e.target.value)} data-testid="absence-sign-name" />
               </Field>
             </div>
-            <p className="text-xs text-fog">الطلب + {abPages.length} صفحة كشف · A4. اللي تكتبه بيتحفظ للمرة الجاية.</p>
+            <p className="text-xs text-fog">الطلب + {abPages.length} صفحة كشوف · A4. اللي تكتبه بيتحفظ للمرة الجاية.</p>
             <Button variant="primary" icon="download" loading={busy} onClick={() => void make("absence")} data-testid="absence-make">
               نزّل طلب رفع الغياب PDF ({abCount})
             </Button>
@@ -744,9 +763,22 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
             )}
             {render === "absence" && (
               <>
-                <AbsenceLetterPage to={abTo} a={ab} event={l.event} count={abCount} date={today()} />
-                {abPages.map((rows, i) => (
-                  <AbsenceListPage key={i} to={abTo} a={ab} event={l.event} rows={rows} from={i * ABSENCE_ROWS} pageNo={i + 1} pages={abPages.length} last={i === abPages.length - 1} date={today()} />
+                <AbsenceLetterPage to={abTo} a={ab} event={l.event} counts={abLists.map((x) => x.length)} date={today()} />
+                {abPages.map((pg, i) => (
+                  <AbsenceListPage
+                    key={i}
+                    to={abTo}
+                    a={ab}
+                    event={l.event}
+                    period={abPeriods[pg.pi]}
+                    periodNo={abPeriods.length > 1 ? pg.pi : undefined}
+                    rows={pg.rows}
+                    from={pg.from}
+                    pageNo={pg.pageNo}
+                    pages={pg.pages}
+                    last={pg.last}
+                    date={today()}
+                  />
                 ))}
               </>
             )}

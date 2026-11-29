@@ -6,7 +6,16 @@
  */
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-export type TripPerson = { id: string; name: string; phone?: string | null; extra?: string | null };
+export type TripPerson = {
+  id: string;
+  name: string;
+  phone?: string | null;
+  extra?: string | null;
+  /** University ID, for the absence request's lists. */
+  sid?: string | null;
+  /** The days (YYYY-MM-DD, Cairo) they were scanned present: each period's list has who came then. */
+  days?: string[];
+};
 
 export type Settings = {
   to_title: string;

@@ -3,7 +3,8 @@
  * an expo or an event, on the Faculty of AI & Informatics letterhead (HUE logo, the faculty seal, the
  * gold frame and the university's contacts), signed by the team's founder or their deputy.
  *  · for the organizing team: their names on the list, each one signs next to their name;
- *  · for the students: how many, and a blank list they write their names in (no signatures).
+ *  · for the students: who was scanned present, with their university IDs (no signatures).
+ * Each period (a day, or a run of days) has its own list: who came then.
  * For a workshop each day says the hours too («من الساعة … إلى الساعة …»). Official Arabic: kept out
  * of the app's translation (translate="no"); the sheet that fills it in is src/portal/trip-letter.tsx.
  */
@@ -17,12 +18,10 @@ export type Absence = {
   kind: AbsenceKind;
   periods: AbsencePeriod[];
   reason?: string;
-  /** Who it's for: the organizing team (named, they sign) or the students (a count, they write their names). */
+  /** Who it's for: the organizing team (named, they sign) or the students (who were scanned present). */
   mode?: AbsenceMode;
   /** The organizing team, one per line: «الاسم» or «الاسم - الرقم الجامعي». */
   team?: string;
-  /** How many students (the blank list has this many lines). */
-  count?: number;
 };
 /** Who the request goes to, and who signs it (the founder or their deputy). */
 export type AbsenceTo = { title: string; name: string; role: string; signRole: string; signName: string };
@@ -53,6 +52,13 @@ export function absenceReason(kind: AbsenceKind, event: string, mode: AbsenceMod
     return `وذلك نظرًا لمشاركتهم في المعرض${e} ضمن وفد مجتمع BuildX HUE، بما يليق باسم الكلية والجامعة.`;
   return `وذلك نظرًا لمشاركتهم في فعالية${e} مع مجتمع BuildX HUE بالكلية، بما يليق باسم الكلية والجامعة.`;
 }
+
+/** An ISO time → its day in Cairo (YYYY-MM-DD). */
+export const cairoDay = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
+/** Is this day inside the period? */
+export const inPeriod = (day: string, p: AbsencePeriod) =>
+  day >= p.from && day <= (p.to && p.to > p.from ? p.to : p.from);
 
 /** 2026-11-06 → 06/11/2026 */
 export const dmy = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split("-").reverse().join("/") : d);
@@ -228,14 +234,14 @@ export function AbsenceLetterPage({
   to,
   a,
   event,
-  count,
+  counts,
   date,
 }: {
   to: AbsenceTo;
   a: Absence;
   event: string;
-  /** How many people (named team members, or the students' count). */
-  count: number;
+  /** How many on each period's list (the periods with a day, in order). */
+  counts: number[];
   /** The day it's written (YYYY-MM-DD). */
   date: string;
 }) {
@@ -251,15 +257,28 @@ export function AbsenceLetterPage({
   };
   const dotted: React.CSSProperties = { borderBottom: "1.5px dotted #6b7aa6" };
   const ev = event.trim() ? ` «${event.trim()}»` : "";
+  const many = periods.length > 1;
+  const lists = many ? "بالكشوف المرفقة (كشف لكل فترة)" : "بالكشف المرفق";
   const whom =
     mode === "team" ? (
       <>
-        أعضاء فريق التنظيم بمجتمع BuildX HUE، وعددهم (<b>{count}</b>)، والموضحة أسماؤهم بالكشف المرفق
+        أعضاء فريق التنظيم بمجتمع BuildX HUE
+        {!many && (
+          <>
+            ، وعددهم (<b>{counts[0] ?? 0}</b>)
+          </>
+        )}
+        ، والموضحة أسماؤهم {lists}
+      </>
+    ) : many ? (
+      <>
+        الطلاب المشاركين في {KIND_AR[a.kind]}
+        {ev} مع مجتمع BuildX HUE، والموضحة أسماؤهم {lists}
       </>
     ) : (
       <>
-        عدد (<b>{count}</b>) من الطلاب المشاركين في {KIND_AR[a.kind]}
-        {ev} مع مجتمع BuildX HUE، والموضحة أسماؤهم بالكشف المرفق
+        عدد (<b>{counts[0] ?? 0}</b>) من الطلاب المشاركين في {KIND_AR[a.kind]}
+        {ev} مع مجتمع BuildX HUE، والموضحة أسماؤهم {lists}
       </>
     );
   const range = periods.length === 1 && !!periods[0].to && periods[0].to !== periods[0].from;
@@ -291,7 +310,7 @@ export function AbsenceLetterPage({
           {periods.map((x, i) => (
             <p key={i} style={{ ...p, ...dotted, paddingRight: 18 }}>
               <span style={{ color: GOLD }}>■</span> الفترة {ORD[i] ?? i + 1}:{" "}
-              <PeriodText p={x} hours={hours} />.
+              <PeriodText p={x} hours={hours} /> (عددهم <b>{counts[i] ?? 0}</b>).
             </p>
           ))}
         </>
@@ -308,7 +327,7 @@ export function AbsenceLetterPage({
       </p>
       <FounderSign to={to} date={date} />
       <p style={{ fontSize: 14, fontWeight: 700, margin: "10px 0 0", color: "#4b5563" }}>
-        مرفق: كشف بأسماء {mode === "team" ? "فريق التنظيم" : "الطلاب"}.
+        مرفق: {many ? `${periods.length} كشوف` : "كشف"} بأسماء {mode === "team" ? "فريق التنظيم" : "الطلاب"}.
       </p>
     </Frame>
   );
@@ -316,11 +335,13 @@ export function AbsenceLetterPage({
 
 export const ABSENCE_ROWS = 20;
 
-/** The attached list: the team's names to sign next to, or blank lines the students write their names in. */
+/** A period's list: the team's names to sign next to, or the students who were scanned present that day. */
 export function AbsenceListPage({
   to,
   a,
   event,
+  period,
+  periodNo,
   rows,
   from,
   pageNo,
@@ -331,7 +352,10 @@ export function AbsenceListPage({
   to: AbsenceTo;
   a: Absence;
   event: string;
-  /** This page's lines (blank names for the students). */
+  /** The period this list is for (and its place, when there are several). */
+  period?: AbsencePeriod;
+  periodNo?: number;
+  /** This page's lines. */
   rows: AbsenceRow[];
   /** How many came before this page (for the numbers). */
   from: number;
@@ -356,6 +380,12 @@ export function AbsenceListPage({
       <p style={{ fontSize: 16, fontWeight: 700, textAlign: "center", margin: "0 0 10px" }}>
         {KIND_AR[a.kind]} «{event.trim()}»{pages > 1 ? ` · صفحة ${pageNo} من ${pages}` : ""}
       </p>
+      {period?.from && (
+        <p style={{ fontSize: 16, fontWeight: 700, textAlign: "center", margin: "0 0 10px", color: RED }}>
+          {periodNo != null ? `الفترة ${ORD[periodNo] ?? periodNo + 1}: ` : ""}
+          <PeriodText p={period} hours={a.kind === "workshop"} />
+        </p>
+      )}
       <table
         style={{ width: "100%", borderCollapse: "collapse", fontWeight: 600 }}
         data-testid="absence-list"

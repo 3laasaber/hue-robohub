@@ -9612,7 +9612,12 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   await page.route(/\/rest\/v1\/form_responses/, (route) => route.fulfill({ json: rows }));
   // The first two were scanned at the door.
   await page.route(/\/rest\/v1\/form_attendance/, (route) =>
-    route.fulfill({ json: [{ response_id: "r0" }, { response_id: "r1" }] }),
+    route.fulfill({
+      json: [
+        { response_id: "r0", at: "2026-11-05T09:00:00Z" },
+        { response_id: "r1", at: "2026-11-06T09:00:00Z" },
+      ],
+    }),
   );
   // The first one already has this event's certificate.
   await page.route(/\/rest\/v1\/certificates/, (route) => {
@@ -9713,7 +9718,7 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   await sheet.locator("button", { hasText: "ورشة عمل" }).click();
   await page.getByTestId("absence-start-0").fill("10:00");
   await page.getByTestId("absence-end-0").fill("14:30");
-  await expect(page.getByTestId("absence-count")).toHaveValue("2");
+  await expect(page.getByTestId("absence-lists")).toContainText("05/11: 1");
   await page.getByTestId("absence-to-name").fill("د. اسم تجريبي");
   await page.getByTestId("absence-sign-name").fill("مؤسس تجريبي");
   await page.evaluate(() => {
@@ -9727,7 +9732,7 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   });
   const absenceText = async () => {
     const t = (await page.evaluate(() =>
-      (window as unknown as { absence: string[] }).absence.join("\n"),
+      [...new Set((window as unknown as { absence: string[] }).absence)].join("\n"),
     )) as string;
     await page.evaluate(() => ((window as unknown as { absence: string[] }).absence = []));
     return t;
@@ -9741,7 +9746,8 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   for (const s of [
     "د. اسم تجريبي",
     "وكيل كلية الذكاء الاصطناعي والمعلومات",
-    "عدد (2) من الطلاب",
+    "عدد (1) من الطلاب",
+    "طالب 1",
     "05/11/2026",
     "10:00 صباحًا",
     "2:30 ظهرًا",
@@ -9751,9 +9757,26 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
     "مؤسس تجريبي",
   ])
     expect(abs).toContain(s);
-  // The students write their own names: the list is blank, with no signature column.
-  expect(abs).not.toContain("طالب 1");
+  // The students' list: who was scanned present that day, no signature column.
+  expect(abs).not.toContain("طالب 2");
   expect(abs.split("كشف بأسماء")[1]).not.toContain("التوقيع\n");
+
+  // Another day: each period has its own list (who came then).
+  await page.getByTestId("absence-add").click();
+  await page.getByTestId("absence-from-1").fill("2026-11-06");
+  await expect(page.getByTestId("absence-lists")).toContainText("06/11: 1");
+  file = page.waitForEvent("download");
+  await page.getByTestId("absence-make").click();
+  await file;
+  abs = await absenceText();
+  const lists = abs.split("كشف بأسماء الطلاب المشاركين").slice(1);
+  expect(lists).toHaveLength(2);
+  expect(lists[0]).toContain("الفترة الأولى");
+  expect(lists[0]).toContain("طالب 1");
+  expect(lists[0]).not.toContain("طالب 2");
+  expect(lists[1]).toContain("الفترة الثانية");
+  expect(lists[1]).toContain("طالب 2");
+  expect(lists[1]).not.toContain("طالب 1");
 
   await sheet.locator("button", { hasText: "تيم التنظيم" }).click();
   await page.getByTestId("absence-team").fill("منظم أول - 2021001\nمنظم تاني\nمنظم تالت");
@@ -9763,7 +9786,6 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   abs = await absenceText();
   for (const s of [
     "أعضاء فريق التنظيم",
-    "وعددهم (3)",
     "كشف بأسماء فريق التنظيم",
     "منظم أول",
     "2021001",
