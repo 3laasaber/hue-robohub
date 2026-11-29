@@ -1,6 +1,6 @@
 /* BuildX App service worker: the app opens offline, static files come from the cache,
  * pages are network-first. Supabase (another origin) is never cached. */
-const VERSION = "rh-app-mx035lek";
+const VERSION = "rh-app-mx1igu8m";
 const SCOPE = self.registration.scope;
 
 self.addEventListener("install", (event) => {
