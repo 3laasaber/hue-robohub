@@ -20,6 +20,7 @@ import { SendQrButton } from "./wa-qr-send";
 import { nameToEnglish } from "@/lib/translit";
 import { FormPdfSheet } from "./form-pdf";
 import { TripLetterSheet, type TripSet } from "./trip-letter";
+import { TEAM_TAG, isTeamTag, makeTeams, teamName } from "@/lib/teams";
 
 /** The bus a person is on, from their groups («أتوبيس 2» → 2), or 0. */
 const BUS = /^أتوبيس (\d+)$/;
@@ -214,6 +215,20 @@ const TEMPLATES: { k: string; ar: string; title: string; intro: string; team?: b
     intro: "سجّل وهيطلعلك QR احفظه على موبايلك، وبيه بنسجّل حضورك كل محاضرة.",
     attendance: () => ({ on: true, sessions: [1, 2, 3].map((n) => ({ id: `s_${fid()}`, name: `محاضرة ${n}`, at: null, only: null })) }),
     fields: () => [f("name", "الاسم بالكامل", "Full name"), f("phone", "رقم الموبايل (واتساب)", "Mobile (WhatsApp)"), f("email", "الإيميل (بنبعتلك عليه التأكيد والـ QR)", "Email (we send your confirmation and QR here)"), f("select", "السنة الدراسية", "Academic year", true, YEARS)],
+  },
+  {
+    k: "teams",
+    ar: "تيمات (كل 4 مع بعض)",
+    title: "تيمات",
+    intro: "سجّل عشان تدخل تيم من 4. لو عايز تبقى مع صاحبك اكتب رقم موبايله أو كود طلبه (لازم يكون سجّل قبلك)، ولو مالكش حد هنوزّعك على تيم.",
+    fields: () => [
+      f("name", "الاسم بالكامل", "Full name"),
+      f("phone", "رقم الموبايل (واتساب)", "Mobile (WhatsApp)"),
+      f("email", "الإيميل (بنبعتلك عليه التأكيد والـ QR)", "Email (we send your confirmation and QR here)"),
+      f("text", "الرقم الجامعي", "University ID"),
+      f("select", "السنة الدراسية", "Academic year", true, YEARS),
+      { ...f("friend", "عايز تبقى مع صاحبك؟ اكتب رقمه أو كود طلبه", "With a friend? Their mobile or request code", false), help_ar: "سيبها فاضية لو مالكش حد، وهندخّلك تيم بنفسنا." },
+    ],
   },
   { k: "blank", ar: "فورم فاضي", title: "فورم جديد", intro: "", fields: () => [f("name", "الاسم", "Name"), f("phone", "رقم الموبايل", "Mobile"), f("email", "الإيميل (بنبعتلك عليه التأكيد والـ QR)", "Email (we send your confirmation and QR here)")] },
 ];
@@ -880,6 +895,92 @@ function BusOptions({ options, onChange }: { options: NonNullable<FormField["opt
   );
 }
 
+/** Name prefixes to pick from for the teams (A1, A2… / تيم 1…). */
+const TEAM_PREFIXES = ["A", "B", "R", "Team ", "تيم "];
+
+/**
+ * Split people into teams (4 by default): friends who named each other stay together, everyone else
+ * is spread at random so the teams come out even. Each team is a group on the responses («تيم A1»),
+ * so it shows in the filters, the Excel and the event file.
+ */
+function TeamsSheet({ responses, friendOf, busy, onClose, onApply }: {
+  responses: Response[];
+  /** Each person's friend (the response they named), if any. */
+  friendOf: (r: Response) => string | null;
+  busy: boolean;
+  onClose: () => void;
+  onApply: (assign: Map<string, string>) => Promise<void>;
+}) {
+  const hasAccepted = responses.some((r) => r.status === "accepted");
+  const [who, setWho] = useState<"accepted" | "all">(hasAccepted ? "accepted" : "all");
+  const [size, setSize] = useState(4);
+  const [prefix, setPrefix] = useState("A");
+  const [seed, setSeed] = useState(0);
+  const people = useMemo(() => responses.filter((r) => (who === "accepted" ? r.status === "accepted" : r.status !== "rejected")), [responses, who]);
+  const teams = useMemo(() => makeTeams(people.map((r) => ({ id: r.id, friend: friendOf(r) })), size), [people, size, seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const byId = new Map(people.map((r) => [r.id, r]));
+  const names = teams.map((_, i) => teamName(prefix, i).trim());
+  const withFriend = people.filter((r) => friendOf(r)).length;
+  return (
+    <Sheet open onClose={onClose} title="قسّم على تيمات">
+      <div className="grid gap-3" data-testid="teams-sheet">
+        <p className="rounded-xl bg-cyan/10 px-3 py-2 text-sm text-ice">
+          اللي كتب رقم صاحبه بيبقى معاه في نفس التيم ({withFriend}). الباقي بيتوزّع عشوائي عشان التيمات تبقى قد بعض.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {hasAccepted && (
+            <Chip active={who === "accepted"} onClick={() => setWho("accepted")} count={responses.filter((r) => r.status === "accepted").length}>
+              المقبولين
+            </Chip>
+          )}
+          <Chip active={who === "all"} onClick={() => setWho("all")} count={responses.filter((r) => r.status !== "rejected").length}>
+            الكل ماعدا المرفوضين
+          </Chip>
+        </div>
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+          <Field label="عدد التيم">
+            <Input type="number" inputMode="numeric" min={2} max={10} dir="ltr" value={String(size)} onChange={(e) => setSize(Math.max(2, Math.min(10, Number(e.target.value) || 4)))} data-testid="teams-size" />
+          </Field>
+          <Field label="أسامي التيمات" hint={`${names[0] ?? ""}، ${names[1] ?? ""}…`}>
+            <Input value={prefix} maxLength={12} onChange={(e) => setPrefix(e.target.value)} />
+          </Field>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {TEAM_PREFIXES.map((x) => (
+            <Chip key={x} active={prefix === x} onClick={() => setPrefix(x)}>
+              {teamName(x, 0).trim()}، {teamName(x, 1).trim()}…
+            </Chip>
+          ))}
+        </div>
+        <div className="grid max-h-[45svh] gap-2 overflow-y-auto" data-testid="teams-preview">
+          {teams.map((t, i) => (
+            <div key={i} className="rounded-xl border border-[var(--line)] px-3 py-2">
+              <p className="text-sm font-bold text-chalk">
+                {names[i]} <span className="text-xs font-normal text-fog">({t.length})</span>
+              </p>
+              <p className="text-sm text-mist">{t.map((id) => byId.get(id)?.name || byId.get(id)?.ref).join("، ")}</p>
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Button icon="refresh" disabled={busy || !people.length} onClick={() => setSeed((x) => x + 1)} data-testid="teams-shuffle">
+            وزّع تاني
+          </Button>
+          <Button
+            variant="primary"
+            loading={busy}
+            disabled={!teams.length || !prefix.trim()}
+            onClick={() => void onApply(new Map(teams.flatMap((t, i) => t.map((id) => [id, names[i]] as [string, string]))))}
+            data-testid="teams-save"
+          >
+            احفظ {teams.length} تيم
+          </Button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
 function GroupSheet({ count, groups, busy, onClose, onApply }: { count: number; groups: string[]; busy: boolean; onClose: () => void; onApply: (g: string, on: boolean) => Promise<void> }) {
   const [name, setName] = useState("");
   return (
@@ -1228,6 +1329,7 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
   const [group, setGroup] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [grouping, setGrouping] = useState(false);
+  const [teaming, setTeaming] = useState(false);
   const [payFilter, setPayFilter] = useState<"all" | "paid" | "unpaid">("all");
   const [open, setOpen] = useState<Response | null>(null);
   const [pick, setPick] = useState<Set<string> | null>(null);
@@ -1363,7 +1465,9 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
   // The bus letter: who's going (accepted, everyone not refused, or a group), with a short third
   // column for the gate list (faculty, year or university ID) when the form asks for one.
   const tripExtra = form.fields.find((fl) => (fl.type === "text" || fl.type === "select" || fl.type === "member") && /(الكلية|الفرقة|السنة|الرقم الجامعي|كود)/.test(fl.label_ar));
-  const tripPerson = (r: Response) => ({ id: r.id, name: r.name ?? r.ref, phone: r.phone, extra: tripExtra ? show(r.answers[tripExtra.id]) : null });
+  // Their university ID (for the absence request), from a question that asks for it.
+  const idQ = form.fields.find((fl) => ["text", "number", "member"].includes(fl.type) && /(الرقم الجامعي|رقم جامعي|الكود الجامعي|كود الطالب|university\s*id|student\s*id)/i.test(`${fl.label_ar} ${fl.label_en ?? ""}`));
+  const tripPerson = (r: Response) => ({ id: r.id, name: r.name ?? r.ref, phone: r.phone, extra: tripExtra ? show(r.answers[tripExtra.id]) : null, sid: idQ ? show(r.answers[idQ.id]) || null : null });
   const thereIds = attendedIds.data;
   const tripSets: TripSet[] = [
     ...(thereIds?.size ? [["attended", "اللي حضروا فعلًا", data.responses.filter((r) => thereIds.has(r.id)).map(tripPerson)] as TripSet] : []),
@@ -1382,6 +1486,27 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
       done += (await Promise.all(todo.slice(i, i + 8).map((r) => update(r, { tags: on ? [...(r.tags ?? []), name] : (r.tags ?? []).filter((t) => t !== name) }, true)))).filter(Boolean).length;
     setBulkBusy(false);
     toast(on ? `${done} في «${name}»` : `${done} اتشالوا من «${name}»`);
+  };
+  // Teams: «جاي مع صاحبه» answers (the friend's request code) → that person.
+  const friendQ = form.fields.find((fl) => fl.type === "friend");
+  const idByRef = new Map(data.responses.map((r) => [r.ref, r.id]));
+  const friendOf = (r: Response) => (friendQ ? (idByRef.get(String(r.answers[friendQ.id] ?? "").trim().toUpperCase()) ?? null) : null);
+  const hasTeams = groups.some(([g]) => isTeamTag(g));
+  /** Save the teams: each one's team replaces any team they had; everyone else is taken out of theirs. */
+  const saveTeams = async (assign: Map<string, string>) => {
+    setBulkBusy(true);
+    let done = 0;
+    const todo = data.responses
+      .map((r) => {
+        const team = assign.get(r.id);
+        const tags = [...(r.tags ?? []).filter((t) => !isTeamTag(t)), ...(team ? [`${TEAM_TAG}${team}`.slice(0, 40)] : [])];
+        return { r, tags };
+      })
+      .filter(({ r, tags }) => tags.join("|") !== (r.tags ?? []).join("|"));
+    for (let i = 0; i < todo.length; i += 8) done += (await Promise.all(todo.slice(i, i + 8).map(({ r, tags }) => update(r, { tags }, true)))).filter(Boolean).length;
+    setBulkBusy(false);
+    setTeaming(false);
+    toast(`اتقسموا على ${new Set(assign.values()).size} تيم ✓ (${done} اتعدّلوا)`);
   };
   const bulkPaid = async (paid: boolean) => {
     if (!pick?.size) return;
@@ -1480,6 +1605,11 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
         {(form.attendance?.on || !!form.delegation) && (
           <Button size="sm" icon="download" disabled={!data.responses.length} onClick={() => void exportXlsx("attended")} data-testid="export-attended">
             Excel اللي حضروا
+          </Button>
+        )}
+        {(friendQ || hasTeams) && (
+          <Button size="sm" icon="users" disabled={!data.responses.length} onClick={() => setTeaming(true)} data-testid="teams-open">
+            {hasTeams ? "التيمات" : "قسّم على تيمات"}
           </Button>
         )}
       </div>
@@ -1683,6 +1813,7 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
           }}
         />
       )}
+      {teaming && <TeamsSheet responses={data.responses} friendOf={friendOf} busy={bulkBusy} onClose={() => setTeaming(false)} onApply={saveTeams} />}
       {busOpen && (
         <TripLetterSheet
           me={me}

@@ -148,7 +148,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
   const ab: Absence = l.absence ?? { kind: kind ?? "event", periods: fromSessions.length ? fromSessions : [{ from: l.date || "" }], who: "each", name: me?.full_name ?? "" };
   const putAb = (p: Partial<Absence>) => putL("absence", { ...ab, ...p });
   const setPeriod = (i: number, p: Partial<AbsencePeriod>) => putAb({ periods: ab.periods.map((x, j) => (j === i ? { ...x, ...p } : x)) });
-  const signers = ab.who === "one" ? (ab.name?.trim() ? [{ id: "one", name: ab.name.trim(), phone: ab.phone || null }] : []) : there;
+  const signers: TripPerson[] = ab.who === "one" ? (ab.name?.trim() ? [{ id: "one", name: ab.name.trim(), phone: ab.phone || null, sid: ab.sid || null }] : []) : there;
 
   // The names: one list, or a list per bus (with who's in charge) once they're split.
   const onBus = (id: string) => busSplit?.current[id] ?? 0;
@@ -531,14 +531,20 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
               </div>
             </Field>
             {ab.who === "one" && (
-              <div className="grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
+              <div className="grid gap-3 sm:grid-cols-3 [&>*]:min-w-0">
                 <Field label="الاسم">
                   <Input value={ab.name ?? ""} maxLength={80} onChange={(e) => putAb({ name: e.target.value })} data-testid="absence-name-input" />
+                </Field>
+                <Field label="الرقم الجامعي">
+                  <Input value={ab.sid ?? ""} maxLength={30} dir="ltr" onChange={(e) => putAb({ sid: e.target.value })} data-testid="absence-sid-input" />
                 </Field>
                 <Field label="الموبايل (اختياري)">
                   <Input value={ab.phone ?? ""} maxLength={20} dir="ltr" inputMode="tel" onChange={(e) => putAb({ phone: e.target.value })} />
                 </Field>
               </div>
+            )}
+            {ab.who !== "one" && there.length > 0 && !there.some((x) => x.sid) && (
+              <p className="text-xs text-warn" data-testid="absence-no-id">الفورم ده مفيهوش سؤال «الرقم الجامعي»، فهيتساب مكانه فاضي يكتبه كل واحد بإيده.</p>
             )}
             <Button variant="primary" icon="download" loading={busy} onClick={() => void make("absence")} data-testid="absence-make">
               نزّل طلب رفع الغياب PDF ({signers.length})
@@ -715,6 +721,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                   event={l.event}
                   name={x.name}
                   phone={x.phone}
+                  sid={x.sid}
                   date={today()}
                 />
               ))}

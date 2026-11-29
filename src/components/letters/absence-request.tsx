@@ -17,6 +17,8 @@ export type Absence = {
   who?: "each" | "one";
   name?: string;
   phone?: string;
+  /** University ID, for a request in one typed name. */
+  sid?: string;
 };
 
 /** The reason paragraph, by what it was (the team can rewrite it). */
@@ -105,6 +107,7 @@ export function AbsenceRequestPage({
   event,
   name,
   phone,
+  sid,
   date,
 }: {
   to: { title: string; name: string; role: string };
@@ -112,6 +115,8 @@ export function AbsenceRequestPage({
   event: string;
   name: string;
   phone?: string | null;
+  /** Their university ID. */
+  sid?: string | null;
   /** The day it's written (YYYY-MM-DD). */
   date: string;
 }) {
@@ -251,6 +256,9 @@ export function AbsenceRequestPage({
         <div style={{ marginTop: 26, fontSize: 21, fontWeight: 800, lineHeight: 2 }}>
           <div>مقدمه لسيادتكم:</div>
           <div data-testid="absence-name">{name}</div>
+          <div>
+            الرقم الجامعي: <Num>{sid?.trim() || "..............................."}</Num>
+          </div>
           <div>
             بتاريخ: <Num>{dmy(date)}</Num>
           </div>

@@ -6,7 +6,7 @@
  */
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-export type TripPerson = { id: string; name: string; phone?: string | null; extra?: string | null };
+export type TripPerson = { id: string; name: string; phone?: string | null; extra?: string | null; /** University / student ID, for the absence request. */ sid?: string | null };
 
 export type Settings = {
   to_title: string;
