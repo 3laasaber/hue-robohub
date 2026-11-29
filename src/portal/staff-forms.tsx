@@ -124,6 +124,7 @@ const TYPES: { k: FieldType; ar: string }[] = [
   { k: "nid", ar: "الرقم القومي" },
   { k: "friend", ar: "جاي مع صاحبه" },
   { k: "bus", ar: "اختيار الباص" },
+  { k: "rating", ar: "تقييم (من 0 لـ 5)" },
   { k: "file", ar: "ملف (صورة / PDF / فيديو)" },
 ];
 const ACCEPTS: { k: FileAccept; ar: string }[] = [
@@ -201,6 +202,21 @@ const TEMPLATES: { k: string; ar: string; title: string; intro: string; team?: b
     title: "متطوعين",
     intro: "محتاجين إيدين تساعدنا في الإيفنت الجاي 🙌",
     fields: () => [f("name", "الاسم", "Name"), f("phone", "رقم الموبايل", "Mobile"), f("email", "الإيميل (بنبعتلك عليه التأكيد والـ QR)", "Email (we send your confirmation and QR here)"), f("multi", "تحب تساعد في إيه؟", "Where would you like to help?", true, ["التنظيم والاستقبال", "التصوير والميديا", "الدعم التقني", "التسجيل والـ QR"]), f("multi", "الأيام المتاحة", "Available days", false, ["السبت", "الأحد", "الاتنين", "التلات", "الأربع", "الخميس"])],
+  },
+  {
+    k: "feedback",
+    ar: "فيدباك / تقييم (من 0 لـ 5)",
+    title: "قيّم تجربتك",
+    intro: "اختار من 0 لـ 5 لكل سؤال، وقولنا رأيك بصراحة عشان نحسّن المرة الجاية.",
+    fields: () => [
+      f("rating", "تقييمك العام", "Overall rating"),
+      f("rating", "المحتوى", "The content"),
+      f("rating", "المدرب / المحاضر", "The trainer / speaker"),
+      f("rating", "التنظيم والمواعيد", "Organization and timing"),
+      f("textarea", "إيه أكتر حاجة عجبتك؟", "What did you like most?", false),
+      f("textarea", "إيه اللي نحسنه؟", "What should we improve?", false),
+      f("name", "اسمك (اختياري)", "Your name (optional)", false),
+    ],
   },
   {
     k: "survey",
@@ -615,7 +631,7 @@ export function FormEditor({ id, me }: { id: string; me: StaffRow }) {
             >
               خانة دفع (إيصال)
             </Button>
-            {(["name", "phone", "email", "nid", "text", "textarea", "select", "multi", "checkbox", "member", "friend", "bus", "file"] as FieldType[]).map((k) => (
+            {(["name", "phone", "email", "nid", "text", "textarea", "select", "multi", "checkbox", "rating", "member", "friend", "bus", "file"] as FieldType[]).map((k) => (
               <Button
                 key={k}
                 size="sm"
@@ -1016,6 +1032,41 @@ function GroupSheet({ count, groups, busy, onClose, onApply }: { count: number; 
 const owes = (r: Response) => r.status === "accepted" && !r.paid_at;
 /** Paid counts only for the accepted: the waiting list, new and rejected stay out of the money. */
 const paidIn = (r: Response) => r.status === "accepted" && !!r.paid_at;
+
+/** Each rating question (0–5): the average, how many answered, and how the answers spread. */
+function RatingSummary({ form, responses }: { form: Form; responses: Response[] }) {
+  const qs = form.fields.filter((fl) => fl.type === "rating");
+  if (!qs.length) return null;
+  const rows = qs.map((fl) => {
+    const vals = responses.map((r) => String(r.answers[fl.id] ?? "")).filter((v) => /^[0-5]$/.test(v)).map(Number);
+    const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+    const dist = [0, 1, 2, 3, 4, 5].map((n) => vals.filter((v) => v === n).length);
+    return { fl, n: vals.length, avg, dist };
+  });
+  return (
+    <Card className="mt-3 grid gap-3" data-testid="rating-summary">
+      {rows.map(({ fl, n, avg, dist }) => (
+        <div key={fl.id} className="grid gap-1.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="min-w-0 truncate text-sm font-semibold text-chalk">{fl.label_ar}</p>
+            <p className="shrink-0 text-sm text-mist">
+              <b className="text-lg text-amber-300" dir="ltr">
+                {n ? avg.toFixed(1) : "—"}
+              </b>{" "}
+              / 5 · {n} تقييم
+            </p>
+          </div>
+          <div className="flex h-2 overflow-hidden rounded-full bg-white/5" aria-hidden>
+            {dist.map((c, i) => (c ? <span key={i} style={{ width: `${(c / n) * 100}%`, opacity: 0.35 + i * 0.13 }} className="bg-amber-400" title={`${i}: ${c}`} /> : null))}
+          </div>
+          <p className="text-xs text-fog" dir="ltr">
+            {dist.map((c, i) => `${i}★ ${c}`).join(" · ")}
+          </p>
+        </div>
+      ))}
+    </Card>
+  );
+}
 
 /** Paid / not yet (of the accepted), how much was collected and what's still owed. */
 function PaymentSummary({ form, responses, onRemind }: { form: Form; responses: Response[]; /** WhatsApp to the accepted who haven't paid yet. */ onRemind?: () => void }) {
@@ -1668,6 +1719,7 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
           {`${count("accepted")} مقبول · ${data.responses.filter((r) => r.status === "accepted" && r.external_done_at).length} سجّلوا في اللينك`}
         </Card>
       )}
+      <RatingSummary form={form} responses={data.responses} />
       {paying && (
         <PaymentSummary
           form={form}
@@ -1944,6 +1996,11 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
                       <FileAnswer path={String(open.answers[fl.id])} />
                     ) : fl.type === "friend" && open.answers[fl.id] ? (
                       <FriendAnswer code={String(open.answers[fl.id])} friend={byRef.get(String(open.answers[fl.id]))} onOpen={setOpen} />
+                    ) : fl.type === "rating" && /^[0-5]$/.test(String(open.answers[fl.id] ?? "")) ? (
+                      <span className="font-semibold text-amber-300" dir="ltr">
+                        {"★".repeat(Number(open.answers[fl.id]))}
+                        <span className="text-fog">{"☆".repeat(5 - Number(open.answers[fl.id]))}</span> {String(open.answers[fl.id])}/5
+                      </span>
                     ) : ["phone", "email", "url", "number", "member", "nid"].includes(fl.type) ? (
                       <span dir="ltr">{show(open.answers[fl.id]) || "—"}</span>
                     ) : (

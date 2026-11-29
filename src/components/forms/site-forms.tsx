@@ -43,6 +43,8 @@ const C = {
     badPhone: "الرقم مش مظبوط.",
     badUrl: "اكتب رابط كامل يبدأ بـ https://",
     badNumber: "اكتب رقم.",
+    badRating: "اختار تقييم من 0 لـ 5.",
+    ratingOf: (n: number) => `${n} من 5`,
     badDate: "اختار تاريخ.",
     badOption: "اختار من الاختيارات.",
     badMember: "رقم العضوية ده مش موجود أو العضوية مش مفعّلة. لو مش فاكره، دوس «مش فاكر رقم عضويتك؟» تحت الخانة.",
@@ -195,6 +197,8 @@ const C = {
     badPhone: "That number doesn't look right.",
     badUrl: "Use a full link starting with https://",
     badNumber: "Enter a number.",
+    badRating: "Pick a rating from 0 to 5.",
+    ratingOf: (n: number) => `${n} of 5`,
     badDate: "Pick a date.",
     badOption: "Pick one of the options.",
     badMember: "That membership number doesn't exist or isn't active. Don't remember it? Tap «Forgot your membership number?» under the box.",
@@ -632,7 +636,7 @@ export function WaitlistForm({ locale }: { locale: string }) {
 
 /* ─── Forms built in the app ───────────────────────────────────────────── */
 
-export type FieldType = "name" | "text" | "textarea" | "email" | "phone" | "number" | "url" | "date" | "select" | "multi" | "checkbox" | "member" | "file" | "nid" | "friend" | "bus";
+export type FieldType = "name" | "text" | "textarea" | "email" | "phone" | "number" | "url" | "date" | "select" | "multi" | "checkbox" | "member" | "file" | "nid" | "friend" | "bus" | "rating";
 /** The form someone without a community membership sends to ask the organiser for an interview. */
 export const INTERVIEW_FORM = "membership-interview";
 export type FileAccept = "image" | "pdf" | "video" | "any";
@@ -828,6 +832,34 @@ function Intro({ text, l }: { text: string; l: Locale }) {
           {open ? t.less : t.more}
         </button>
       )}
+    </div>
+  );
+}
+
+/** A rating from 0 to 5: six buttons in a row (0 = not at all), the chosen one and the ones before it lit. */
+function RatingInput({ id, value, error, label, of, onChange }: { id: string; value: string; error?: string; label: string; of: (n: number) => string; onChange: (v: string) => void }) {
+  const cur = /^[0-5]$/.test(value) ? Number(value) : -1;
+  return (
+    <div id={id} role="radiogroup" aria-label={label} aria-invalid={error ? true : undefined} className="flex flex-wrap items-center gap-1.5" data-testid={`rating-${id}`}>
+      {[0, 1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          role="radio"
+          aria-checked={cur === n}
+          aria-label={of(n)}
+          onClick={() => onChange(String(n))}
+          className={cn(
+            "flex size-11 items-center justify-center rounded-xl border text-lg font-bold transition",
+            cur >= 0 && n <= cur && n > 0 ? "border-amber-400 bg-amber-400/20 text-amber-300" : cur === n ? "border-cyan bg-cyan/15 text-ice" : "border-[var(--line)] text-mist hover:border-cyan/60",
+          )}
+        >
+          {n === 0 ? "0" : "★"}
+        </button>
+      ))}
+      <span className="ms-1 text-sm font-semibold text-mist" aria-live="polite">
+        {cur >= 0 ? of(cur) : ""}
+      </span>
     </div>
   );
 }
@@ -1226,7 +1258,7 @@ export function FormFiller({ locale, listHref, slug: fixed, statusHref }: { loca
       setFile(x.id, { ...base, status: "error", progress: 0, error: e instanceof MediaError ? mediaErrorText(e, l) : t.fileBad });
     }
   };
-  const reason: Record<string, string> = { file: t.fileBad, required: t.required, email: t.badEmail, phone: t.badPhone, number: t.badNumber, url: t.badUrl, date: t.badDate, option: t.badOption, too_long: t.tooLong, member: t.badMember, nid: t.badNid, friend: t.badFriend, bus_full: t.badBus };
+  const reason: Record<string, string> = { file: t.fileBad, required: t.required, email: t.badEmail, phone: t.badPhone, number: t.badNumber, rating: t.badRating, url: t.badUrl, date: t.badDate, option: t.badOption, too_long: t.tooLong, member: t.badMember, nid: t.badNid, friend: t.badFriend, bus_full: t.badBus };
   const needed = fields.filter((x) => x.required);
   const missing = needed.filter((x) => !answered(x, a[x.id]));
   const unconfirmed = fields.some((x) => x.type === "friend" && pending[x.id]);
@@ -1258,6 +1290,7 @@ export function FormFiller({ locale, listHref, slug: fixed, statusHref }: { loca
       if (x.type === "phone" && !PHONE.test(cleanPhone(s))) e[x.id] = t.badPhone;
       if (x.type === "url" && !/^https?:\/\/\S+$/i.test(s)) e[x.id] = t.badUrl;
       if (x.type === "number" && !/^-?\d+(\.\d+)?$/.test(asciiDigits(s))) e[x.id] = t.badNumber;
+      if (x.type === "rating" && !/^[0-5]$/.test(s)) e[x.id] = t.badRating;
       if (x.type === "nid" && !readNationalId(s)) e[x.id] = t.badNid;
     }
     return e;
@@ -1554,6 +1587,12 @@ export function FormFiller({ locale, listHref, slug: fixed, statusHref }: { loca
                     if (!p && errors[x.id] === t.friendConfirm) setErrors((e) => ({ ...e, [x.id]: "" }));
                   }}
                 />
+              </Row>
+            );
+          if (x.type === "rating")
+            return (
+              <Row key={x.id} id={id} label={label} optional={opt} error={err} hint={helpOf(x, l)}>
+                <RatingInput id={id} value={s} error={err} label={label} of={t.ratingOf} onChange={(v) => set(x.id, v)} />
               </Row>
             );
           if (x.type === "member")

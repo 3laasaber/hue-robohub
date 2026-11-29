@@ -183,6 +183,44 @@ test("Forms built in the app: listed when open, filled in, checked, sent", async
   });
 });
 
+test("a feedback form: each rating is picked from 0 to 5, a missing one is asked for, and the numbers are sent", async ({
+  page,
+}) => {
+  const form = {
+    ...TRYOUT,
+    slug: "workshop-feedback",
+    title_ar: "قيّم تجربتك",
+    team: null,
+    fields: [
+      { id: "all", type: "rating", label_ar: "تقييمك العام", required: true },
+      { id: "talk", type: "rating", label_ar: "المدرب / المحاضر", required: true },
+      { id: "more", type: "textarea", label_ar: "إيه اللي نحسنه؟", required: false },
+    ],
+  };
+  const calls = await mockSupabase(page, {
+    rpc: { public_form: () => form, submit_form: () => ({ ok: true }) },
+  });
+  await page.goto("/ar/form/?f=workshop-feedback");
+  const overall = page.getByRole("radiogroup", { name: "تقييمك العام" });
+  await expect(overall.getByRole("radio")).toHaveCount(6);
+  await overall.getByRole("radio", { name: "4 من 5" }).click();
+  await expect(overall.getByRole("radio", { name: "4 من 5" })).toHaveAttribute("aria-checked", "true");
+  await expect(overall).toContainText("4 من 5");
+  // The second rating wasn't picked: the form asks for it.
+  await page.getByRole("button", { name: "ابعت" }).click();
+  await expect(page.getByText("وصلنا ردك")).toHaveCount(0);
+  await page
+    .getByRole("radiogroup", { name: "المدرب / المحاضر" })
+    .getByRole("radio", { name: "0 من 5" })
+    .click();
+  await page.getByRole("button", { name: "ابعت" }).click();
+  await expect(page.getByText("وصلنا ردك")).toBeVisible();
+  expect(calls.find((c) => c.fn === "submit_form")!.body).toMatchObject({
+    p_slug: "workshop-feedback",
+    p_answers: { all: "4", talk: "0" },
+  });
+});
+
 test("a form opened from a link doesn't push the page around while it loads (status box and footer stay put)", async ({
   page,
 }) => {
