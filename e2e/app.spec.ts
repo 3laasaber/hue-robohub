@@ -3162,6 +3162,87 @@ test("teams: friends stay together, everyone else is spread into even teams of 4
   expect(errors).toEqual([]);
 });
 
+test("feedback responses: each rating question's average out of 5 and its spread, and each answer as stars", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await signInAsOwner(page);
+  const form = {
+    id: "f1",
+    slug: "feedback",
+    title_ar: "قيّم تجربتك",
+    title_en: null,
+    intro_ar: null,
+    intro_en: null,
+    success_ar: null,
+    success_en: null,
+    team: null,
+    open: true,
+    opens_at: null,
+    closes_at: null,
+    max_responses: null,
+    listed: true,
+    archived: false,
+    created_at: at(100),
+    accepted_ar: null,
+    accepted_url: null,
+    delegation: null,
+    capacity: null,
+    event_at: null,
+    payment: null,
+    attendance: null,
+    fields: [
+      { id: "all", type: "rating", label_ar: "تقييمك العام", required: true },
+      { id: "talk", type: "rating", label_ar: "المدرب", required: true },
+    ],
+  };
+  const answers = [
+    { all: "5", talk: "4" },
+    { all: "4", talk: "0" },
+    { all: "3", talk: "5" },
+  ];
+  const rows = answers.map((a, i) => ({
+    id: `r${i}`,
+    form_id: "f1",
+    ref: `F-${String(i).padStart(8, "0")}`,
+    answers: a,
+    name: null,
+    phone: null,
+    email: null,
+    locale: "ar",
+    status: "new",
+    note: null,
+    external_done_at: null,
+    member_no: null,
+    accepted_at: null,
+    checked_in_at: null,
+    messaged_at: null,
+    pass: null,
+    paid_at: null,
+    paid_amount: null,
+    paid_method: null,
+    tags: [],
+    created_at: at(50 - i),
+  }));
+  await page.route(/\/rest\/v1\/forms/, (route) =>
+    route.fulfill({
+      json: (route.request().headers().accept ?? "").includes("vnd.pgrst.object") ? form : [form],
+    }),
+  );
+  await page.route(/\/rest\/v1\/form_responses/, (route) => route.fulfill({ json: rows }));
+  await page.goto("/app/#/staff/forms/f1/responses");
+  const summary = page.getByTestId("rating-summary");
+  await expect(summary).toContainText("تقييمك العام");
+  await expect(summary).toContainText("4.0");
+  await expect(summary).toContainText("3 تقييم");
+  await expect(summary).toContainText("3.0");
+  await expect(summary).toContainText("0★ 1");
+  await page.getByText("F-00000001").first().click();
+  await expect(page.getByText("★★★★☆ 4/5")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("expo delegation: accepting registers the student with a number, and the delegation list goes out as PDF and Excel", async ({
   page,
 }) => {
