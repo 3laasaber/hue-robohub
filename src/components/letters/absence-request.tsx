@@ -22,6 +22,8 @@ export type Absence = {
   mode?: AbsenceMode;
   /** The organizing team, one per line: «الاسم» or «الاسم - الرقم الجامعي». */
   team?: string;
+  /** The organizing team's own days (the team picks them); the students' are `periods`. */
+  team_periods?: AbsencePeriod[];
 };
 /** Who the request goes to, and who signs it (the founder or their deputy). */
 export type AbsenceTo = { title: string; name: string; role: string; signRole: string; signName: string };

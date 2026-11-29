@@ -7265,6 +7265,11 @@ test("QR attendance from a form: turned on in the editor with a session for one 
       ],
     }),
   );
+  const warned: unknown[] = [];
+  await page.route(/\/rest\/v1\/rpc\/staff_form_warn_absent/, (route) => {
+    warned.push(route.request().postDataJSON());
+    return route.fulfill({ json: { warned: 1, emailed: 1, had_warning: 0, had_names: [], skipped: 0 } });
+  });
   await page.route(/\/rest\/v1\/rpc\/staff_form_mark/, (route) => {
     const b = route.request().postDataJSON() as {
       p_code: string | null;
@@ -7346,6 +7351,13 @@ test("QR attendance from a form: turned on in the editor with a session for one 
   await expect(page.getByTestId("attendance-row")).toContainText("بسمة علي");
   await expect(page.getByRole("button", { name: "انسخ الغايبين وأرقامهم" })).toBeVisible();
   await expect(page.getByTestId("absent-whatsapp")).toBeVisible();
+  // A warning for who missed the session (recorded, and an email).
+  await page.getByTestId("absent-warn").click();
+  await page.locator('[role="dialog"] button', { hasText: "ابعت الإنذار" }).click();
+  await expect(page.getByText("اتسجّل 1 إنذار · 1 إيميل اتبعت")).toBeVisible();
+  expect(warned).toHaveLength(1);
+  expect((warned[0] as { p_ids: string[]; p_form: string }).p_form).toBe("f1");
+  expect((warned[0] as { p_ids: string[] }).p_ids).toHaveLength(1);
 
   // Someone on the waiting list isn't expected, and scanning them stops: not marked present unless let in.
   await expect(page.getByTestId("attendance-row").filter({ hasText: "دينا فؤاد" })).toHaveCount(0);
@@ -9778,8 +9790,15 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   expect(lists[1]).toContain("الفترة الثانية");
   expect(lists[1]).toContain("طالب 2");
   expect(lists[1]).not.toContain("طالب 1");
+  // An organizer marked among who came is left out of the students' list.
+  await page.getByTestId("absence-pick-organizers").locator("summary").click();
+  await page.getByTestId("absence-pick-organizers").getByRole("button", { name: "طالب 2" }).click();
+  await expect(page.getByTestId("absence-lists")).toContainText("06/11: 0");
 
   await sheet.locator("button", { hasText: "تيم التنظيم" }).click();
+  await expect(page.getByTestId("absence-team")).toHaveValue("طالب 2");
+  // The team's own period, picked by hand.
+  await page.getByTestId("absence-from-0").fill("2026-11-10");
   await page.getByTestId("absence-team").fill("منظم أول - 2021001\nمنظم تاني\nمنظم تالت");
   file = page.waitForEvent("download");
   await page.getByTestId("absence-make").click();
@@ -9791,6 +9810,7 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
     "منظم أول",
     "2021001",
     "منظم تالت",
+    "10/11/2026",
     "التوقيع",
   ])
     expect(abs).toContain(s);

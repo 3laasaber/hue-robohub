@@ -156,17 +156,38 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
   const fromSessions = pastSessions.length ? pastSessions : allSessions;
   const ab: Absence = { mode: "students", ...(l.absence ?? { kind: kind ?? "event", periods: fromSessions.length ? fromSessions : [{ from: l.date || "" }] }) };
   const putAb = (p: Partial<Absence>) => putL("absence", { ...ab, ...p });
-  const setPeriod = (i: number, p: Partial<AbsencePeriod>) => putAb({ periods: ab.periods.map((x, j) => (j === i ? { ...x, ...p } : x)) });
+  // The organizing team has its own days (the team picks them); the students' come from the sessions.
+  const curPeriods: AbsencePeriod[] = ab.mode === "team" ? (ab.team_periods ?? [{ ...(ab.periods[0] ?? { from: l.date || "" }) }]) : ab.periods;
+  const putPeriods = (periods: AbsencePeriod[]) => putAb(ab.mode === "team" ? { team_periods: periods } : { periods });
+  const setPeriod = (i: number, p: Partial<AbsencePeriod>) => putPeriods(curPeriods.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  const abView: Absence = { ...ab, periods: curPeriods };
   // Each period has its own list: the organizing team's names (they sign next to them), or the
   // students who were scanned present then (with their university IDs), by name.
   const abTeam = teamRows(ab.team);
-  const abPeriods = ab.periods.filter((x) => x.from);
+  const abPeriods = curPeriods.filter((x) => x.from);
+  // The organizers are left out of the students' lists (they get their own request).
+  const nameKey = (n: string) =>
+    n
+      .replace(/[\u064B-\u065F\u0640]/g, "")
+      .replace(/[إأآ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  const organizers = new Set(abTeam.map((r) => nameKey(r.name)));
+  const isOrganizer = (x: TripPerson) => organizers.has(nameKey(x.name));
+  const toggleOrganizer = (x: TripPerson) => {
+    const lines = (ab.team ?? "").split("\n").filter((ln) => ln.trim());
+    const next = isOrganizer(x) ? lines.filter((ln) => nameKey(teamRows(ln)[0]?.name ?? "") !== nameKey(x.name)) : [...lines, x.sid ? `${x.name} - ${x.sid}` : x.name];
+    putAb({ team: next.join("\n") });
+  };
   const cameIn = (x: TripPerson, p: AbsencePeriod) => !x.days?.length || x.days.some((d) => inPeriod(d, p));
   const abLists: AbsenceRow[][] = abPeriods.map((p) =>
     ab.mode === "team"
       ? abTeam
       : there
-          .filter((x) => cameIn(x, p))
+          .filter((x) => cameIn(x, p) && !isOrganizer(x))
           .map((x) => ({ name: x.name, sid: x.sid || undefined }))
           .sort((a, b) => a.name.localeCompare(b.name, "ar")),
   );
@@ -270,7 +291,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
     if (!l.event.trim()) return toast("اكتب اسم الفعالية", "error");
     if (what === "bus" && !people.length) return toast("مفيش حد في الاختيار ده", "error");
     if (what === "excuse" && !there.length) return toast("لسه محدش اتسجّل حضوره", "error");
-    if (what === "absence" && !ab.periods.some((x) => x.from)) return toast("حدد يوم الغياب", "error");
+    if (what === "absence" && !curPeriods.some((x) => x.from)) return toast("حدد يوم الغياب", "error");
     if (what === "absence" && !abCount) return toast(ab.mode === "team" ? "اكتب أسامي تيم التنظيم" : "لسه محدش اتعمله سكان حضور في الأيام دي", "error");
     if (what === "bus" && (!s.to_name.trim() || !s.sign1_name.trim())) return toast("اكتب اسم العميد (المرسَل إليه والتوقيع)", "error");
     setBusy(true);
@@ -522,9 +543,19 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
             <Field label="اسم الفعالية (زي ما هيتكتب في الطلب)">
               <Input value={l.event} maxLength={140} onChange={(e) => putL("event", e.target.value)} />
             </Field>
+            <Field label="الطلب لمين">
+              <div className="flex flex-wrap gap-2">
+                <Chip active={ab.mode === "team"} onClick={() => putAb({ mode: "team" })} count={abTeam.length}>
+                  تيم التنظيم
+                </Chip>
+                <Chip active={ab.mode !== "team"} onClick={() => putAb({ mode: "students" })}>
+                  الطلبة
+                </Chip>
+              </div>
+            </Field>
             <div className="grid gap-2" data-testid="absence-periods">
-              <p className="text-sm font-semibold text-chalk">{ab.kind === "workshop" ? "أيام الورشة ومواعيدها" : "أيام الغياب"}</p>
-              {ab.periods.map((x, i) => (
+              <p className="text-sm font-semibold text-chalk">{ab.mode === "team" ? "أيام تيم التنظيم (الفترة اللي تختارها)" : ab.kind === "workshop" ? "أيام الورشة ومواعيدها" : "أيام الغياب"}</p>
+              {curPeriods.map((x, i) => (
                 <div key={i} className="grid gap-2 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-[1fr_1fr_auto] [&>*]:min-w-0">
                   <Field label="يوم">
                     <Input type="date" dir="ltr" value={x.from} onChange={(e) => setPeriod(i, { from: e.target.value })} data-testid={`absence-from-${i}`} />
@@ -532,7 +563,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                   <Field label="لحد يوم (لو أكتر من يوم)">
                     <Input type="date" dir="ltr" value={x.to ?? ""} min={x.from || undefined} onChange={(e) => setPeriod(i, { to: e.target.value || undefined })} />
                   </Field>
-                  <IconButton icon="trash" label="شيل اليوم ده" disabled={ab.periods.length <= 1} onClick={() => putAb({ periods: ab.periods.filter((_, j) => j !== i) })} />
+                  <IconButton icon="trash" label="شيل اليوم ده" disabled={curPeriods.length <= 1} onClick={() => putPeriods(curPeriods.filter((_, j) => j !== i))} />
                   {ab.kind === "workshop" && (
                     <div className="grid grid-cols-2 gap-2 sm:col-span-2 [&>*]:min-w-0">
                       <Field label="من الساعة">
@@ -545,22 +576,12 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                   )}
                 </div>
               ))}
-              <Button size="sm" icon="plus" disabled={ab.periods.length >= 8} onClick={() => putAb({ periods: [...ab.periods, { from: "" }] })} data-testid="absence-add">
+              <Button size="sm" icon="plus" disabled={curPeriods.length >= 8} onClick={() => putPeriods([...curPeriods, { from: "" }])} data-testid="absence-add">
                 يوم / فترة تانية
               </Button>
             </div>
             <Field label="السبب" hint="سيبه فاضي وهيتكتب لوحده حسب نوع الفعالية.">
               <Textarea value={ab.reason ?? ""} maxLength={600} className="min-h-20" placeholder={absenceReason(ab.kind, l.event, ab.mode)} onChange={(e) => putAb({ reason: e.target.value })} />
-            </Field>
-            <Field label="الطلب لمين">
-              <div className="flex flex-wrap gap-2">
-                <Chip active={ab.mode === "team"} onClick={() => putAb({ mode: "team" })} count={abTeam.length}>
-                  تيم التنظيم
-                </Chip>
-                <Chip active={ab.mode !== "team"} onClick={() => putAb({ mode: "students" })}>
-                  الطلبة
-                </Chip>
-              </div>
             </Field>
             {ab.mode === "team" ? (
               <Field label="أسامي تيم التنظيم" hint="اسم في كل سطر، ولو حابب الرقم الجامعي بعد شَرطة: «محمد أحمد - 2023123». كل واحد هيمضي قدام اسمه.">
@@ -569,7 +590,22 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                   هات أسامي الفريق من التطبيق
                 </Button>
               </Field>
-            ) : (
+            ) : null}
+            {there.length > 0 && (
+              <details className="rounded-2xl border border-[var(--line)] p-3" open={ab.mode === "team"} data-testid="absence-pick-organizers">
+                <summary className="cursor-pointer text-sm font-semibold text-chalk">
+                  علّم المنظمين من اللي حضروا ({there.filter(isOrganizer).length}) — بيتشالوا من كشف الطلبة وبيطلعلهم طلب لوحدهم
+                </summary>
+                <div className="mt-2 flex max-h-56 flex-wrap gap-1.5 overflow-y-auto">
+                  {there.map((x) => (
+                    <Chip key={x.id} active={isOrganizer(x)} onClick={() => toggleOrganizer(x)}>
+                      {x.name}
+                    </Chip>
+                  ))}
+                </div>
+              </details>
+            )}
+            {ab.mode !== "team" && (
               <p className="rounded-xl border border-[var(--line)] px-3 py-2 text-sm text-chalk" data-testid="absence-lists">
                 كشف لكل فترة بأسامي اللي اتعملهم سكان حضور فيها وأرقامهم الجامعية (من غير توقيع):{" "}
                 {abPeriods.map((p, i) => `${dmyShort(p)}: ${abLists[i]?.length ?? 0}`).join(" · ") || "حدد الأيام"}
@@ -763,12 +799,12 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
             )}
             {render === "absence" && (
               <>
-                <AbsenceLetterPage to={abTo} a={ab} event={l.event} counts={abLists.map((x) => x.length)} date={today()} />
+                <AbsenceLetterPage to={abTo} a={abView} event={l.event} counts={abLists.map((x) => x.length)} date={today()} />
                 {abPages.map((pg, i) => (
                   <AbsenceListPage
                     key={i}
                     to={abTo}
-                    a={ab}
+                    a={abView}
                     event={l.event}
                     period={abPeriods[pg.pi]}
                     periodNo={abPeriods.length > 1 ? pg.pi : undefined}
