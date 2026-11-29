@@ -201,7 +201,8 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
     name: s.ab_name || "",
     role: s.ab_role || "وكيل كلية الذكاء الاصطناعي والمعلومات",
     signRole: s.ab_sign_role || "مؤسس فريق BuildX HUE",
-    signName: s.ab_sign_name ?? me?.full_name ?? "",
+    // Whoever signs that day writes their name: the field stays empty unless typed in.
+    signName: s.ab_sign_name ?? "",
   };
   const loadTeam = async () => {
     try {
@@ -626,7 +627,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
               <Field label="التوقيع تحت (صفته)" hint="«أو من ينوب عنه» بتتكتب تحتها لوحدها.">
                 <Input value={abTo.signRole} maxLength={80} onChange={(e) => putS("ab_sign_role", e.target.value)} />
               </Field>
-              <Field label="اسم المؤسس أو نائبه">
+              <Field label="اسم المؤسس أو نائبه (اختياري)" hint="سيبه فاضي ويتكتب بالإيد حسب مين هيمضي.">
                 <Input value={abTo.signName} maxLength={80} onChange={(e) => putS("ab_sign_name", e.target.value)} data-testid="absence-sign-name" />
               </Field>
             </div>

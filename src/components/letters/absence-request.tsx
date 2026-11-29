@@ -222,7 +222,7 @@ function FounderSign({ to, date }: { to: AbsenceTo; date: string }) {
     >
       <div>{to.signRole || "مؤسس فريق BuildX HUE"}</div>
       <div style={{ fontSize: 15, fontWeight: 700 }}>أو من ينوب عنه</div>
-      <div>{to.signName || "..............................."}</div>
+      <div>{to.signName || "الاسم: ..............................."}</div>
       <div>التوقيع: ...............................</div>
       <div>
         بتاريخ: <Num>{dmy(date)}</Num>
