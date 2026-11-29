@@ -138,13 +138,17 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
 
   // The absence request: saved per form/event; first time, from the form's sessions or the event's day.
   const cairo = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", ...o }).format(new Date(iso));
-  const fromSessions: AbsencePeriod[] = (sessions ?? [])
+  const allSessions: AbsencePeriod[] = (sessions ?? [])
     .filter((x): x is { at: string } => !!x.at)
     .map((x) => {
       const start = cairo(x.at, { hour: "2-digit", minute: "2-digit", hour12: false });
       const end = cairo(new Date(new Date(x.at).getTime() + 2 * 3600_000).toISOString(), { hour: "2-digit", minute: "2-digit", hour12: false });
       return { from: cairo(x.at, { year: "numeric", month: "2-digit", day: "2-digit" }), start, end };
     });
+  // The days that already happened (a request comes after the fact); all of them if none has yet.
+  const cairoToday = cairo(new Date().toISOString(), { year: "numeric", month: "2-digit", day: "2-digit" });
+  const pastSessions = allSessions.filter((x) => x.from <= cairoToday);
+  const fromSessions = pastSessions.length ? pastSessions : allSessions;
   const ab: Absence = { mode: "students", ...(l.absence ?? { kind: kind ?? "event", periods: fromSessions.length ? fromSessions : [{ from: l.date || "" }] }) };
   const putAb = (p: Partial<Absence>) => putL("absence", { ...ab, ...p });
   const setPeriod = (i: number, p: Partial<AbsencePeriod>) => putAb({ periods: ab.periods.map((x, j) => (j === i ? { ...x, ...p } : x)) });

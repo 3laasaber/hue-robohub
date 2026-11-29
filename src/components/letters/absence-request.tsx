@@ -60,7 +60,7 @@ function timeParts(t: string): [string, string] {
   const m = /^(\d{1,2}):(\d{2})/.exec(t);
   if (!m) return [t, ""];
   const h = Number(m[1]);
-  return [`${h % 12 || 12}:${m[2]}`, h < 12 ? "صباحًا" : h < 17 ? "ظهرًا" : "مساءً"];
+  return [`${h % 12 || 12}:${m[2]}`, h < 12 ? "صباحًا" : h < 15 ? "ظهرًا" : h < 18 ? "عصرًا" : "مساءً"];
 }
 /** 14:30 → «2:30 ظهرًا» */
 export function arTime(t: string) {
@@ -204,8 +204,7 @@ function FounderSign({ to, date }: { to: AbsenceTo; date: string }) {
     <div
       data-testid="absence-sign"
       style={{
-        marginTop: 22,
-        marginRight: "auto",
+        marginTop: 14,
         width: 330,
         textAlign: "center",
         fontSize: 18,
