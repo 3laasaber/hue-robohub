@@ -6,7 +6,7 @@
  */
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-export type TripPerson = { id: string; name: string; phone?: string | null; extra?: string | null; /** University / student ID, for the absence request. */ sid?: string | null };
+export type TripPerson = { id: string; name: string; phone?: string | null; extra?: string | null };
 
 export type Settings = {
   to_title: string;
@@ -26,6 +26,12 @@ export type Settings = {
   ex_title?: string;
   ex_name?: string;
   ex_role?: string;
+  /** The absence request: who it goes to (the faculty's vice dean) and who signs it (the founder or their deputy). */
+  ab_title?: string;
+  ab_name?: string;
+  ab_role?: string;
+  ab_sign_role?: string;
+  ab_sign_name?: string;
 };
 export type Letter = {
   event: string;

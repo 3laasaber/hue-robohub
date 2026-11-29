@@ -1,49 +1,82 @@
 /**
- * «طلب رفع غياب»: a personal request to the faculty's vice dean to lift the absence for the days of a
- * workshop, an expo or an event, on the Faculty of AI & Informatics letterhead (HUE logo, the faculty
- * seal, the gold frame and the university's contacts). One page per person, signed with their name.
+ * «طلب رفع غياب»: a request to the faculty's vice dean to lift the absence for the days of a workshop,
+ * an expo or an event, on the Faculty of AI & Informatics letterhead (HUE logo, the faculty seal, the
+ * gold frame and the university's contacts), signed by the team's founder or their deputy.
+ *  · for the organizing team: their names on the list, each one signs next to their name;
+ *  · for the students: how many, and a blank list they write their names in (no signatures).
  * For a workshop each day says the hours too («من الساعة … إلى الساعة …»). Official Arabic: kept out
  * of the app's translation (translate="no"); the sheet that fills it in is src/portal/trip-letter.tsx.
  */
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export type AbsenceKind = "workshop" | "expo" | "event";
+export type AbsenceMode = "team" | "students";
 /** A day (or a run of days), and for a workshop its hours ("HH:MM", 24h). */
 export type AbsencePeriod = { from: string; to?: string; start?: string; end?: string };
 export type Absence = {
   kind: AbsenceKind;
   periods: AbsencePeriod[];
   reason?: string;
-  who?: "each" | "one";
-  name?: string;
-  phone?: string;
-  /** University ID, for a request in one typed name. */
-  sid?: string;
+  /** Who it's for: the organizing team (named, they sign) or the students (a count, they write their names). */
+  mode?: AbsenceMode;
+  /** The organizing team, one per line: «الاسم» or «الاسم - الرقم الجامعي». */
+  team?: string;
+  /** How many students (the blank list has this many lines). */
+  count?: number;
 };
+/** Who the request goes to, and who signs it (the founder or their deputy). */
+export type AbsenceTo = { title: string; name: string; role: string; signRole: string; signName: string };
+export type AbsenceRow = { name: string; sid?: string };
 
-/** The reason paragraph, by what it was (the team can rewrite it). */
-export function absenceReason(kind: AbsenceKind, event: string) {
+const KIND_AR: Record<AbsenceKind, string> = { workshop: "ورشة العمل", expo: "المعرض", event: "فعالية" };
+
+/** The organizing team's lines → names (and university IDs after a dash). */
+export function teamRows(text?: string): AbsenceRow[] {
+  return (text ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const m = /^(.*?)\s*[-–—|،,]\s*([\dA-Za-z٠-٩/.-]{4,})\s*$/.exec(l);
+      return m ? { name: m[1].trim(), sid: m[2] } : { name: l };
+    });
+}
+
+/** The reason paragraph, by what it was and who it's for (the team can rewrite it). */
+export function absenceReason(kind: AbsenceKind, event: string, mode: AbsenceMode = "students") {
   const e = event.trim() ? ` «${event.trim()}»` : "";
+  if (mode === "team")
+    return `وذلك نظرًا لانشغالهم بأعمال تنظيم ${KIND_AR[kind]}${e} والإعداد والتجهيز لها، ومتابعة الطلاب والإشراف عليهم، بما يليق باسم الكلية والجامعة.`;
   if (kind === "workshop")
-    return `وذلك نظرًا لحضوري ورشة العمل${e} التي ينظمها مجتمع BuildX HUE بالكلية، والتي تهدف إلى تنمية المهارات العملية في مجالات الروبوتات والذكاء الاصطناعي.`;
+    return `وذلك نظرًا لحضورهم ورشة العمل${e} التي ينظمها مجتمع BuildX HUE بالكلية، والتي تهدف إلى تنمية المهارات العملية في مجالات الروبوتات والذكاء الاصطناعي.`;
   if (kind === "expo")
-    return `وذلك نظرًا لانشغالي بأعمال الإعداد والتجهيز للمشاركة في المعرض${e}، والتي تتطلب متابعة وتنظيم الفرق، وتجهيز المشروعات، والإشراف على الطلاب، وإعداد الأوراق اللازمة للمشاركة، بما يليق باسم الكلية والجامعة.`;
-  return `وذلك نظرًا لمشاركتي في فعالية${e} مع مجتمع BuildX HUE بالكلية، بما يليق باسم الكلية والجامعة.`;
+    return `وذلك نظرًا لمشاركتهم في المعرض${e} ضمن وفد مجتمع BuildX HUE، بما يليق باسم الكلية والجامعة.`;
+  return `وذلك نظرًا لمشاركتهم في فعالية${e} مع مجتمع BuildX HUE بالكلية، بما يليق باسم الكلية والجامعة.`;
 }
 
 /** 2026-11-06 → 06/11/2026 */
 export const dmy = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split("-").reverse().join("/") : d);
-/** 14:30 → «2:30 مساءً» */
-export function arTime(t: string) {
-  const [clock, part] = timeParts(t);
-  return part ? `${clock} ${part}` : clock;
-}
 function timeParts(t: string): [string, string] {
   const m = /^(\d{1,2}):(\d{2})/.exec(t);
   if (!m) return [t, ""];
   const h = Number(m[1]);
   return [`${h % 12 || 12}:${m[2]}`, h < 12 ? "صباحًا" : h < 17 ? "ظهرًا" : "مساءً"];
 }
+/** 14:30 → «2:30 ظهرًا» */
+export function arTime(t: string) {
+  const [clock, part] = timeParts(t);
+  return part ? `${clock} ${part}` : clock;
+}
+const dayAr = (d: string) =>
+  new Intl.DateTimeFormat("ar-EG", { weekday: "long", timeZone: "Africa/Cairo" }).format(
+    new Date(`${d}T12:00:00Z`),
+  );
+
+const Num = ({ children }: { children: string }) => (
+  <bdi dir="ltr" style={{ unicodeBidi: "isolate", whiteSpace: "nowrap" }}>
+    {children}
+  </bdi>
+);
 /** The clock in its own left-to-right run, the word after it in Arabic order. */
 function Time({ t }: { t: string }) {
   const [clock, part] = timeParts(t);
@@ -54,17 +87,6 @@ function Time({ t }: { t: string }) {
     </>
   );
 }
-const dayAr = (d: string) =>
-  new Intl.DateTimeFormat("ar-EG", { weekday: "long", timeZone: "Africa/Cairo" }).format(
-    new Date(`${d}T12:00:00Z`),
-  );
-const localPhone = (p?: string | null) => (p && /^\+20(1\d{9})$/.test(p) ? `0${p.slice(3)}` : (p ?? ""));
-
-const Num = ({ children }: { children: string }) => (
-  <bdi dir="ltr" style={{ unicodeBidi: "isolate", whiteSpace: "nowrap" }}>
-    {children}
-  </bdi>
-);
 
 /** One period in words: «يوم الخميس 06/11/2026 من الساعة 10:00 صباحًا إلى الساعة 2:00 ظهرًا». */
 export function PeriodText({ p, hours }: { p: AbsencePeriod; hours: boolean }) {
@@ -100,61 +122,29 @@ const GOLD = "#e3a92a";
 const RED = "#a31515";
 const NAVY = "#14213d";
 const ORD = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة"];
+const FONT = "'Cairo', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, Arial, sans-serif";
+const pageStyle: React.CSSProperties = {
+  width: 794,
+  height: 1123,
+  boxSizing: "border-box",
+  background: "#fff",
+  color: NAVY,
+  fontFamily: FONT,
+  position: "relative",
+  padding: "28px 40px",
+};
 
-export function AbsenceRequestPage({
-  to,
-  a,
-  event,
-  name,
-  phone,
-  sid,
-  date,
-}: {
-  to: { title: string; name: string; role: string };
-  a: Absence;
-  event: string;
-  name: string;
-  phone?: string | null;
-  /** Their university ID. */
-  sid?: string | null;
-  /** The day it's written (YYYY-MM-DD). */
-  date: string;
-}) {
-  const periods = a.periods.filter((p) => p.from);
-  const hours = a.kind === "workshop";
-  const p: React.CSSProperties = {
-    fontSize: 20,
-    lineHeight: 2,
-    margin: 0,
-    fontWeight: 600,
-    textAlign: "justify",
-  };
-  const dotted: React.CSSProperties = { borderBottom: "1.5px dotted #6b7aa6" };
+/** The faculty letterhead, the gold frame and the university's contacts. */
+function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      dir="rtl"
-      lang="ar"
-      translate="no"
-      data-testid="absence-page"
-      style={{
-        width: 794,
-        height: 1123,
-        boxSizing: "border-box",
-        background: "#fff",
-        color: NAVY,
-        fontFamily: "'Cairo', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, Arial, sans-serif",
-        position: "relative",
-        padding: "28px 40px 28px",
-      }}
-    >
-      {/* Letterhead: the faculty seal and name (right), the gold rule, the university logo (left). */}
+    <div dir="rtl" lang="ar" translate="no" data-testid="absence-page" style={pageStyle}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <img
           src={`${BASE_PATH}/brand/faculty-ai-horus.jpg`}
           alt="Faculty of Artificial Intelligence, Horus University"
           style={{
-            width: 118,
-            height: 118,
+            width: 112,
+            height: 112,
             borderRadius: "50%",
             objectFit: "cover",
             border: `3px solid ${GOLD}`,
@@ -178,104 +168,22 @@ export function AbsenceRequestPage({
         <img
           src={`${BASE_PATH}/brand/hue-logo.png`}
           alt="Horus University – Egypt"
-          style={{ width: 210, height: "auto" }}
+          style={{ width: 200, height: "auto" }}
         />
       </div>
-
-      {/* The gold frame down the right side and along the bottom. */}
-      <div style={{ position: "absolute", top: 150, bottom: 60, right: 40, width: 2.5, background: GOLD }} />
+      <div style={{ position: "absolute", top: 146, bottom: 60, right: 40, width: 2.5, background: GOLD }} />
       <div
         style={{ position: "absolute", bottom: 60, right: 40, left: 120, height: 2.5, background: GOLD }}
       />
-      <div style={{ position: "absolute", top: 150, bottom: 250, left: 40, width: 2.5, background: GOLD }} />
-
-      <div style={{ padding: "24px 40px 0 30px" }}>
-        <p
-          style={{
-            fontSize: 25,
-            fontWeight: 800,
-            color: RED,
-            margin: 0,
-            textAlign: "center",
-            lineHeight: 1.7,
-          }}
-        >
-          {to.title} {to.name}
-        </p>
-        <p
-          style={{
-            fontSize: 25,
-            fontWeight: 800,
-            color: RED,
-            margin: 0,
-            textAlign: "center",
-            lineHeight: 1.7,
-          }}
-        >
-          {to.role}
-        </p>
-        <p style={{ fontSize: 22, fontWeight: 800, textAlign: "center", margin: "8px 0 14px" }}>
-          تحية طيبة وبعد،،،
-        </p>
-
-        {periods.length <= 1 ? (
-          <p style={{ ...p, ...dotted }}>
-            أتقدم إلى سيادتكم بطلب التكرم بالموافقة على رفع الغياب عني{" "}
-            {periods[0] ? <PeriodText p={periods[0]} hours={hours} /> : ""}.
-          </p>
-        ) : (
-          <>
-            <p style={{ ...p, ...dotted }}>
-              أتقدم إلى سيادتكم بطلب التكرم بالموافقة على رفع الغياب عني خلال الفترات التالية:
-            </p>
-            {periods.map((x, i) => (
-              <p key={i} style={{ ...p, ...dotted, paddingRight: 18 }}>
-                <span style={{ color: GOLD }}>■</span> الفترة {ORD[i] ?? i + 1}:{" "}
-                <PeriodText p={x} hours={hours} />.
-              </p>
-            ))}
-          </>
-        )}
-        <p style={{ ...p, ...dotted, marginTop: 6 }}>{a.reason?.trim() || absenceReason(a.kind, event)}</p>
-        <p style={{ ...p, ...dotted, marginTop: 6 }}>
-          لذا ألتمس من سيادتكم التكرم بالموافقة على قبول عذري ورفع الغياب{" "}
-          {periods.length > 1
-            ? "خلال الفترات المذكورة"
-            : periods[0]?.to && periods[0].to !== periods[0].from
-              ? "خلال الفترة المذكورة"
-              : "عن هذا اليوم"}
-          .
-        </p>
-        <p style={{ fontSize: 21, fontWeight: 800, textAlign: "center", margin: "16px 0 10px" }}>
-          وتفضلوا بقبول فائق الاحترام والتقدير.
-        </p>
-        {[0, 1, 2].map((i) => (
-          <div key={i} style={{ ...dotted, height: 30 }} />
-        ))}
-
-        <div style={{ marginTop: 26, fontSize: 21, fontWeight: 800, lineHeight: 2 }}>
-          <div>مقدمه لسيادتكم:</div>
-          <div data-testid="absence-name">{name}</div>
-          <div>
-            الرقم الجامعي: <Num>{sid?.trim() || "..............................."}</Num>
-          </div>
-          <div>
-            بتاريخ: <Num>{dmy(date)}</Num>
-          </div>
-          <div>
-            ت: <Num>{localPhone(phone) || "..............................."}</Num>
-          </div>
-        </div>
-      </div>
-
-      {/* The university's contacts, as on its letterhead. */}
+      <div style={{ position: "absolute", top: 146, bottom: 230, left: 40, width: 2.5, background: GOLD }} />
+      <div style={{ padding: "18px 36px 0 28px" }}>{children}</div>
       <div
         dir="ltr"
         style={{
           position: "absolute",
           left: 50,
-          bottom: 76,
-          fontSize: 13,
+          bottom: 72,
+          fontSize: 12.5,
           fontWeight: 600,
           lineHeight: 1.7,
           fontFamily: "Arial, Helvetica, sans-serif",
@@ -287,5 +195,192 @@ export function AbsenceRequestPage({
         <div>www.horus.edu.eg · info@horus.edu.eg</div>
       </div>
     </div>
+  );
+}
+
+/** The founder (or their deputy) signs every request. */
+function FounderSign({ to, date }: { to: AbsenceTo; date: string }) {
+  return (
+    <div
+      data-testid="absence-sign"
+      style={{
+        marginTop: 22,
+        marginRight: "auto",
+        width: 330,
+        textAlign: "center",
+        fontSize: 18,
+        fontWeight: 800,
+        lineHeight: 2,
+      }}
+    >
+      <div>{to.signRole || "مؤسس فريق BuildX HUE"}</div>
+      <div style={{ fontSize: 15, fontWeight: 700 }}>أو من ينوب عنه</div>
+      <div>{to.signName || "..............................."}</div>
+      <div>التوقيع: ...............................</div>
+      <div>
+        بتاريخ: <Num>{dmy(date)}</Num>
+      </div>
+    </div>
+  );
+}
+
+/** The request itself: to the vice dean, the days (and hours), why, and the founder's signature. */
+export function AbsenceLetterPage({
+  to,
+  a,
+  event,
+  count,
+  date,
+}: {
+  to: AbsenceTo;
+  a: Absence;
+  event: string;
+  /** How many people (named team members, or the students' count). */
+  count: number;
+  /** The day it's written (YYYY-MM-DD). */
+  date: string;
+}) {
+  const mode = a.mode ?? "students";
+  const periods = a.periods.filter((p) => p.from);
+  const hours = a.kind === "workshop";
+  const p: React.CSSProperties = {
+    fontSize: 19,
+    lineHeight: 2,
+    margin: 0,
+    fontWeight: 600,
+    textAlign: "justify",
+  };
+  const dotted: React.CSSProperties = { borderBottom: "1.5px dotted #6b7aa6" };
+  const ev = event.trim() ? ` «${event.trim()}»` : "";
+  const whom =
+    mode === "team" ? (
+      <>
+        أعضاء فريق التنظيم بمجتمع BuildX HUE، وعددهم (<b>{count}</b>)، والموضحة أسماؤهم بالكشف المرفق
+      </>
+    ) : (
+      <>
+        عدد (<b>{count}</b>) من الطلاب المشاركين في {KIND_AR[a.kind]}
+        {ev} مع مجتمع BuildX HUE، والموضحة أسماؤهم بالكشف المرفق
+      </>
+    );
+  const range = periods.length === 1 && !!periods[0].to && periods[0].to !== periods[0].from;
+  return (
+    <Frame>
+      <p
+        style={{ fontSize: 24, fontWeight: 800, color: RED, margin: 0, textAlign: "center", lineHeight: 1.7 }}
+      >
+        {to.title} {to.name}
+      </p>
+      <p
+        style={{ fontSize: 24, fontWeight: 800, color: RED, margin: 0, textAlign: "center", lineHeight: 1.7 }}
+      >
+        {to.role}
+      </p>
+      <p style={{ fontSize: 21, fontWeight: 800, textAlign: "center", margin: "6px 0 10px" }}>
+        تحية طيبة وبعد،،،
+      </p>
+      {periods.length <= 1 ? (
+        <p style={{ ...p, ...dotted }}>
+          نتقدم إلى سيادتكم بطلب التكرم بالموافقة على رفع الغياب عن {whom}،{" "}
+          {periods[0] ? <PeriodText p={periods[0]} hours={hours} /> : ""}.
+        </p>
+      ) : (
+        <>
+          <p style={{ ...p, ...dotted }}>
+            نتقدم إلى سيادتكم بطلب التكرم بالموافقة على رفع الغياب عن {whom}، خلال الفترات التالية:
+          </p>
+          {periods.map((x, i) => (
+            <p key={i} style={{ ...p, ...dotted, paddingRight: 18 }}>
+              <span style={{ color: GOLD }}>■</span> الفترة {ORD[i] ?? i + 1}:{" "}
+              <PeriodText p={x} hours={hours} />.
+            </p>
+          ))}
+        </>
+      )}
+      <p style={{ ...p, ...dotted, marginTop: 6 }}>
+        {a.reason?.trim() || absenceReason(a.kind, event, mode)}
+      </p>
+      <p style={{ ...p, ...dotted, marginTop: 6 }}>
+        لذا نلتمس من سيادتكم التكرم بالموافقة على رفع الغياب عنهم{" "}
+        {periods.length > 1 ? "خلال الفترات المذكورة" : range ? "خلال الفترة المذكورة" : "في هذا اليوم"}.
+      </p>
+      <p style={{ fontSize: 20, fontWeight: 800, textAlign: "center", margin: "14px 0 0" }}>
+        وتفضلوا بقبول فائق الاحترام والتقدير.
+      </p>
+      <FounderSign to={to} date={date} />
+      <p style={{ fontSize: 14, fontWeight: 700, margin: "10px 0 0", color: "#4b5563" }}>
+        مرفق: كشف بأسماء {mode === "team" ? "فريق التنظيم" : "الطلاب"}.
+      </p>
+    </Frame>
+  );
+}
+
+export const ABSENCE_ROWS = 20;
+
+/** The attached list: the team's names to sign next to, or blank lines the students write their names in. */
+export function AbsenceListPage({
+  to,
+  a,
+  event,
+  rows,
+  from,
+  pageNo,
+  pages,
+  last,
+  date,
+}: {
+  to: AbsenceTo;
+  a: Absence;
+  event: string;
+  /** This page's lines (blank names for the students). */
+  rows: AbsenceRow[];
+  /** How many came before this page (for the numbers). */
+  from: number;
+  pageNo: number;
+  pages: number;
+  last: boolean;
+  date: string;
+}) {
+  const team = (a.mode ?? "students") === "team";
+  const cell: React.CSSProperties = {
+    border: "1.5px solid #34406b",
+    padding: "0 10px",
+    height: 34,
+    fontSize: 16,
+  };
+  const head: React.CSSProperties = { ...cell, background: "#eef1fa", fontWeight: 800, textAlign: "center" };
+  return (
+    <Frame>
+      <p style={{ fontSize: 21, fontWeight: 800, textAlign: "center", margin: "0 0 4px" }}>
+        كشف بأسماء {team ? "فريق التنظيم" : "الطلاب المشاركين"}
+      </p>
+      <p style={{ fontSize: 16, fontWeight: 700, textAlign: "center", margin: "0 0 10px" }}>
+        {KIND_AR[a.kind]} «{event.trim()}»{pages > 1 ? ` · صفحة ${pageNo} من ${pages}` : ""}
+      </p>
+      <table
+        style={{ width: "100%", borderCollapse: "collapse", fontWeight: 600 }}
+        data-testid="absence-list"
+      >
+        <thead>
+          <tr>
+            <th style={{ ...head, width: 46 }}>م</th>
+            <th style={head}>الاسم</th>
+            <th style={{ ...head, width: 170 }}>الرقم الجامعي</th>
+            {team && <th style={{ ...head, width: 150 }}>التوقيع</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              <td style={{ ...cell, textAlign: "center" }}>{from + i + 1}</td>
+              <td style={cell}>{r.name}</td>
+              <td style={{ ...cell, textAlign: "center" }}>{r.sid ? <Num>{r.sid}</Num> : ""}</td>
+              {team && <td style={cell} />}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {last && <FounderSign to={to} date={date} />}
+    </Frame>
   );
 }

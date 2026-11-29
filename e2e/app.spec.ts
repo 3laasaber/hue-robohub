@@ -9706,12 +9706,16 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
     expect(await text()).toContain(s);
   expect(await text()).not.toContain("طالب 3");
 
-  // The absence request: a page in the name of each one who came; a workshop's day says its hours.
+  // The absence request, signed by the founder (or their deputy): for the students a count and a
+  // blank list they write their names in; for the organizing team their names, each one signs.
   await sheet.locator("button", { hasText: "طلب رفع غياب" }).click();
   await expect(page.getByTestId("absence-from-0")).toHaveValue("2026-11-05");
   await sheet.locator("button", { hasText: "ورشة عمل" }).click();
   await page.getByTestId("absence-start-0").fill("10:00");
   await page.getByTestId("absence-end-0").fill("14:30");
+  await expect(page.getByTestId("absence-count")).toHaveValue("2");
+  await page.getByTestId("absence-to-name").fill("د. اسم تجريبي");
+  await page.getByTestId("absence-sign-name").fill("مؤسس تجريبي");
   await page.evaluate(() => {
     const w = window as unknown as { absence: string[] };
     w.absence = [];
@@ -9721,26 +9725,52 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
         .forEach((p) => w.absence.push(p.innerText)),
     ).observe(document.body, { childList: true, subtree: true });
   });
+  const absenceText = async () => {
+    const t = (await page.evaluate(() =>
+      (window as unknown as { absence: string[] }).absence.join("\n"),
+    )) as string;
+    await page.evaluate(() => ((window as unknown as { absence: string[] }).absence = []));
+    return t;
+  };
   file = page.waitForEvent("download");
   await page.getByTestId("absence-make").click();
   const absence = await file;
   expect(absence.suggestedFilename()).toMatch(/^buildx-absence-request-drone-day-.*\.pdf$/);
   if (process.env.SAVE_TRIP) copyFileSync((await absence.path())!, `${process.env.SAVE_TRIP}/absence.pdf`);
-  const absenceText = (await page.evaluate(() =>
-    (window as unknown as { absence: string[] }).absence.join("\n"),
-  )) as string;
+  let abs = await absenceText();
   for (const s of [
-    "رفع الغياب عني",
+    "د. اسم تجريبي",
+    "وكيل كلية الذكاء الاصطناعي والمعلومات",
+    "عدد (2) من الطلاب",
     "05/11/2026",
-    "من الساعة",
     "10:00 صباحًا",
     "2:30 ظهرًا",
-    "ورشة العمل «Drone Day»",
-    "طالب 1",
-    "طالب 2",
+    "كشف بأسماء الطلاب المشاركين",
+    "مؤسس فريق BuildX HUE",
+    "أو من ينوب عنه",
+    "مؤسس تجريبي",
   ])
-    expect(absenceText).toContain(s);
-  expect(absenceText).not.toContain("طالب 3");
+    expect(abs).toContain(s);
+  // The students write their own names: the list is blank, with no signature column.
+  expect(abs).not.toContain("طالب 1");
+  expect(abs.split("كشف بأسماء")[1]).not.toContain("التوقيع\n");
+
+  await sheet.locator("button", { hasText: "تيم التنظيم" }).click();
+  await page.getByTestId("absence-team").fill("منظم أول - 2021001\nمنظم تاني\nمنظم تالت");
+  file = page.waitForEvent("download");
+  await page.getByTestId("absence-make").click();
+  await file;
+  abs = await absenceText();
+  for (const s of [
+    "أعضاء فريق التنظيم",
+    "وعددهم (3)",
+    "كشف بأسماء فريق التنظيم",
+    "منظم أول",
+    "2021001",
+    "منظم تالت",
+    "التوقيع",
+  ])
+    expect(abs).toContain(s);
 
   // The report: what happened and the numbers.
   await sheet.locator("button", { hasText: "تقرير" }).click();

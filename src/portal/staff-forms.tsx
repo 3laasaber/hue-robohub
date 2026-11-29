@@ -1465,9 +1465,7 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
   // The bus letter: who's going (accepted, everyone not refused, or a group), with a short third
   // column for the gate list (faculty, year or university ID) when the form asks for one.
   const tripExtra = form.fields.find((fl) => (fl.type === "text" || fl.type === "select" || fl.type === "member") && /(الكلية|الفرقة|السنة|الرقم الجامعي|كود)/.test(fl.label_ar));
-  // Their university ID (for the absence request), from a question that asks for it.
-  const idQ = form.fields.find((fl) => ["text", "number", "member"].includes(fl.type) && /(الرقم الجامعي|رقم جامعي|الكود الجامعي|كود الطالب|university\s*id|student\s*id)/i.test(`${fl.label_ar} ${fl.label_en ?? ""}`));
-  const tripPerson = (r: Response) => ({ id: r.id, name: r.name ?? r.ref, phone: r.phone, extra: tripExtra ? show(r.answers[tripExtra.id]) : null, sid: idQ ? show(r.answers[idQ.id]) || null : null });
+  const tripPerson = (r: Response) => ({ id: r.id, name: r.name ?? r.ref, phone: r.phone, extra: tripExtra ? show(r.answers[tripExtra.id]) : null });
   const thereIds = attendedIds.data;
   const tripSets: TripSet[] = [
     ...(thereIds?.size ? [["attended", "اللي حضروا فعلًا", data.responses.filter((r) => thereIds.has(r.id)).map(tripPerson)] as TripSet] : []),

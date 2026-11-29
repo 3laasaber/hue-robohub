@@ -33,7 +33,7 @@ import {
   type Settings,
   type TripPerson,
 } from "@/components/letters/bus-request";
-import { AbsenceRequestPage, absenceReason, type Absence, type AbsenceKind, type AbsencePeriod } from "@/components/letters/absence-request";
+import { ABSENCE_ROWS, AbsenceLetterPage, AbsenceListPage, absenceReason, teamRows, type Absence, type AbsenceKind, type AbsencePeriod, type AbsenceRow, type AbsenceTo } from "@/components/letters/absence-request";
 import { siteImageUrl } from "@/lib/site-content";
 import { can, errorText, must, rpc, sb, today, type StaffRow } from "./core";
 import { imagesReady, verifyUrl } from "./certificate";
@@ -145,10 +145,32 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
       const end = cairo(new Date(new Date(x.at).getTime() + 2 * 3600_000).toISOString(), { hour: "2-digit", minute: "2-digit", hour12: false });
       return { from: cairo(x.at, { year: "numeric", month: "2-digit", day: "2-digit" }), start, end };
     });
-  const ab: Absence = l.absence ?? { kind: kind ?? "event", periods: fromSessions.length ? fromSessions : [{ from: l.date || "" }], who: "each", name: me?.full_name ?? "" };
+  const ab: Absence = { mode: "students", ...(l.absence ?? { kind: kind ?? "event", periods: fromSessions.length ? fromSessions : [{ from: l.date || "" }] }) };
   const putAb = (p: Partial<Absence>) => putL("absence", { ...ab, ...p });
   const setPeriod = (i: number, p: Partial<AbsencePeriod>) => putAb({ periods: ab.periods.map((x, j) => (j === i ? { ...x, ...p } : x)) });
-  const signers: TripPerson[] = ab.who === "one" ? (ab.name?.trim() ? [{ id: "one", name: ab.name.trim(), phone: ab.phone || null, sid: ab.sid || null }] : []) : there;
+  // The organizing team: their names (they sign next to them); the students: a count and blank lines.
+  const abTeam = teamRows(ab.team);
+  const abCount = ab.mode === "team" ? abTeam.length : Math.max(0, Math.min(500, Math.round(ab.count ?? there.length)));
+  const abRows: AbsenceRow[] = ab.mode === "team" ? abTeam : Array.from({ length: abCount }, () => ({ name: "" }));
+  const abPages = Array.from({ length: Math.max(1, Math.ceil(abRows.length / ABSENCE_ROWS)) }, (_, i) => abRows.slice(i * ABSENCE_ROWS, (i + 1) * ABSENCE_ROWS));
+  const abTo: AbsenceTo = {
+    title: s.ab_title || "السيد الأستاذ الدكتور/",
+    name: s.ab_name || "",
+    role: s.ab_role || "وكيل كلية الذكاء الاصطناعي والمعلومات",
+    signRole: s.ab_sign_role || "مؤسس فريق BuildX HUE",
+    signName: s.ab_sign_name ?? me?.full_name ?? "",
+  };
+  const loadTeam = async () => {
+    try {
+      const rows = (await sb().from("staff").select("full_name").eq("active", true).order("full_name").then(must)) as { full_name: string }[];
+      const have = new Set(abTeam.map((r) => r.name));
+      const add = rows.map((r) => r.full_name.trim()).filter((n) => n && !have.has(n));
+      putAb({ team: [...(ab.team?.trim() ? [ab.team.trim()] : []), ...add].join("\n") });
+      toast(add.length ? `اتضاف ${add.length} من الفريق` : "كلهم موجودين", "ok");
+    } catch (e) {
+      toast(errorText(e), "error");
+    }
+  };
 
   // The names: one list, or a list per bus (with who's in charge) once they're split.
   const onBus = (id: string) => busSplit?.current[id] ?? 0;
@@ -227,8 +249,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
     if (what === "bus" && !people.length) return toast("مفيش حد في الاختيار ده", "error");
     if (what === "excuse" && !there.length) return toast("لسه محدش اتسجّل حضوره", "error");
     if (what === "absence" && !ab.periods.some((x) => x.from)) return toast("حدد يوم الغياب", "error");
-    if (what === "absence" && !signers.length) return toast(ab.who === "one" ? "اكتب الاسم اللي هيتكتب في الطلب" : "لسه محدش اتسجّل حضوره", "error");
-    if (what === "absence" && signers.length > 300) return toast("أقصى حد 300 ورقة في المرة", "error");
+    if (what === "absence" && !abCount) return toast(ab.mode === "team" ? "اكتب أسامي تيم التنظيم" : "اكتب عدد الطلبة", "error");
     if (what === "bus" && (!s.to_name.trim() || !s.sign1_name.trim())) return toast("اكتب اسم العميد (المرسَل إليه والتوقيع)", "error");
     setBusy(true);
     // Keep this event's details and the shared names for next time.
@@ -507,47 +528,52 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
               </Button>
             </div>
             <Field label="السبب" hint="سيبه فاضي وهيتكتب لوحده حسب نوع الفعالية.">
-              <Textarea value={ab.reason ?? ""} maxLength={600} className="min-h-20" placeholder={absenceReason(ab.kind, l.event)} onChange={(e) => putAb({ reason: e.target.value })} />
+              <Textarea value={ab.reason ?? ""} maxLength={600} className="min-h-20" placeholder={absenceReason(ab.kind, l.event, ab.mode)} onChange={(e) => putAb({ reason: e.target.value })} />
             </Field>
+            <Field label="الطلب لمين">
+              <div className="flex flex-wrap gap-2">
+                <Chip active={ab.mode === "team"} onClick={() => putAb({ mode: "team" })} count={abTeam.length}>
+                  تيم التنظيم
+                </Chip>
+                <Chip active={ab.mode !== "team"} onClick={() => putAb({ mode: "students" })}>
+                  الطلبة
+                </Chip>
+              </div>
+            </Field>
+            {ab.mode === "team" ? (
+              <Field label="أسامي تيم التنظيم" hint="اسم في كل سطر، ولو حابب الرقم الجامعي بعد شَرطة: «محمد أحمد - 2023123». كل واحد هيمضي قدام اسمه.">
+                <Textarea value={ab.team ?? ""} maxLength={4000} className="min-h-28" onChange={(e) => putAb({ team: e.target.value })} data-testid="absence-team" />
+                <Button size="sm" icon="users" className="mt-2" onClick={() => void loadTeam()} data-testid="absence-load-team">
+                  هات أسامي الفريق من التطبيق
+                </Button>
+              </Field>
+            ) : (
+              <Field label="عدد الطلبة" hint="الطلب بيتكتب فيه العدد، ومعاه كشف فاضي بالعدد ده يكتبوا فيه أساميهم وأرقامهم الجامعية (من غير توقيع).">
+                <Input type="number" inputMode="numeric" min={1} max={500} dir="ltr" value={String(abCount)} onChange={(e) => putAb({ count: Math.max(0, Math.min(500, Number(e.target.value) || 0)) })} data-testid="absence-count" />
+              </Field>
+            )}
             <div className="grid gap-3 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-3 [&>*]:min-w-0">
               <Field label="اللقب">
-                <Input value={s.ex_title ?? s.to_title} maxLength={60} onChange={(e) => putS("ex_title", e.target.value)} />
+                <Input value={abTo.title} maxLength={60} onChange={(e) => putS("ab_title", e.target.value)} />
               </Field>
               <Field label="اسم المرسَل إليه">
-                <Input value={s.ex_name ?? ""} maxLength={80} placeholder="اختياري" onChange={(e) => putS("ex_name", e.target.value)} />
+                <Input value={s.ab_name ?? ""} maxLength={80} onChange={(e) => putS("ab_name", e.target.value)} data-testid="absence-to-name" />
               </Field>
               <Field label="صفته">
-                <Input value={s.ex_role ?? "وكيل الكلية لشؤون التعليم والطلاب"} maxLength={120} onChange={(e) => putS("ex_role", e.target.value)} />
+                <Input value={abTo.role} maxLength={120} onChange={(e) => putS("ab_role", e.target.value)} />
               </Field>
             </div>
-            <Field label="الطلب باسم مين">
-              <div className="flex flex-wrap gap-2">
-                <Chip active={ab.who !== "one"} onClick={() => putAb({ who: "each" })} count={there.length}>
-                  ورقة لكل واحد حضر
-                </Chip>
-                <Chip active={ab.who === "one"} onClick={() => putAb({ who: "one" })}>
-                  اسم واحد
-                </Chip>
-              </div>
-            </Field>
-            {ab.who === "one" && (
-              <div className="grid gap-3 sm:grid-cols-3 [&>*]:min-w-0">
-                <Field label="الاسم">
-                  <Input value={ab.name ?? ""} maxLength={80} onChange={(e) => putAb({ name: e.target.value })} data-testid="absence-name-input" />
-                </Field>
-                <Field label="الرقم الجامعي">
-                  <Input value={ab.sid ?? ""} maxLength={30} dir="ltr" onChange={(e) => putAb({ sid: e.target.value })} data-testid="absence-sid-input" />
-                </Field>
-                <Field label="الموبايل (اختياري)">
-                  <Input value={ab.phone ?? ""} maxLength={20} dir="ltr" inputMode="tel" onChange={(e) => putAb({ phone: e.target.value })} />
-                </Field>
-              </div>
-            )}
-            {ab.who !== "one" && there.length > 0 && !there.some((x) => x.sid) && (
-              <p className="text-xs text-warn" data-testid="absence-no-id">الفورم ده مفيهوش سؤال «الرقم الجامعي»، فهيتساب مكانه فاضي يكتبه كل واحد بإيده.</p>
-            )}
+            <div className="grid gap-3 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-2 [&>*]:min-w-0">
+              <Field label="التوقيع تحت (صفته)" hint="«أو من ينوب عنه» بتتكتب تحتها لوحدها.">
+                <Input value={abTo.signRole} maxLength={80} onChange={(e) => putS("ab_sign_role", e.target.value)} />
+              </Field>
+              <Field label="اسم المؤسس أو نائبه">
+                <Input value={abTo.signName} maxLength={80} onChange={(e) => putS("ab_sign_name", e.target.value)} data-testid="absence-sign-name" />
+              </Field>
+            </div>
+            <p className="text-xs text-fog">الطلب + {abPages.length} صفحة كشف · A4. اللي تكتبه بيتحفظ للمرة الجاية.</p>
             <Button variant="primary" icon="download" loading={busy} onClick={() => void make("absence")} data-testid="absence-make">
-              نزّل طلب رفع الغياب PDF ({signers.length})
+              نزّل طلب رفع الغياب PDF ({abCount})
             </Button>
           </>
         )}
@@ -712,19 +738,14 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                 ))}
               </>
             )}
-            {render === "absence" &&
-              signers.map((x) => (
-                <AbsenceRequestPage
-                  key={x.id}
-                  to={{ title: s.ex_title || s.to_title, name: s.ex_name || "", role: s.ex_role || "وكيل الكلية لشؤون التعليم والطلاب" }}
-                  a={ab}
-                  event={l.event}
-                  name={x.name}
-                  phone={x.phone}
-                  sid={x.sid}
-                  date={today()}
-                />
-              ))}
+            {render === "absence" && (
+              <>
+                <AbsenceLetterPage to={abTo} a={ab} event={l.event} count={abCount} date={today()} />
+                {abPages.map((rows, i) => (
+                  <AbsenceListPage key={i} to={abTo} a={ab} event={l.event} rows={rows} from={i * ABSENCE_ROWS} pageNo={i + 1} pages={abPages.length} last={i === abPages.length - 1} date={today()} />
+                ))}
+              </>
+            )}
             {render === "report" && (
               <ReportPage
                 s={s}
