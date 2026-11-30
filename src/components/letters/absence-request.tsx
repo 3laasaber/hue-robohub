@@ -1,7 +1,7 @@
 /**
  * «طلب رفع غياب»: a request to the faculty's vice dean to lift the absence for the days of a workshop,
  * an expo or an event, on the Faculty of AI & Informatics letterhead (HUE logo, the faculty seal, the
- * gold frame and the university's contacts), signed by the team's founder or their deputy.
+ * gold frame and the university's contacts), signed on behalf of the team.
  *  · for the organizing team: their names on the list, each one signs next to their name;
  *  · for the students: who was scanned present, with their university IDs (no signatures).
  * Each period (a day, or a run of days) has its own list: who came then.
@@ -32,7 +32,7 @@ export type Absence = {
   /** The organizing team's own days (the team picks them); the students' are `periods`. */
   team_periods?: AbsencePeriod[];
 };
-/** Who the request goes to, and who signs it (the founder or their deputy). */
+/** Who the request goes to, and who signs it on behalf of the team. */
 export type AbsenceTo = { title: string; name: string; role: string; signRole: string; signName: string };
 export type AbsenceRow = { name: string; sid?: string };
 
@@ -214,7 +214,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The founder (or their deputy) signs every request. */
+/** Signed on behalf of the team (whoever signs writes their name). */
 function FounderSign({ to, date }: { to: AbsenceTo; date: string }) {
   return (
     <div
@@ -228,8 +228,7 @@ function FounderSign({ to, date }: { to: AbsenceTo; date: string }) {
         lineHeight: 2,
       }}
     >
-      <div>{to.signRole || "مؤسس فريق BuildX HUE"}</div>
-      <div style={{ fontSize: 15, fontWeight: 700 }}>أو من ينوب عنه</div>
+      <div>{to.signRole || "عن فريق BuildX HUE"}</div>
       <div>{to.signName || "الاسم: ..............................."}</div>
       <div>التوقيع: ...............................</div>
       <div>
@@ -239,7 +238,7 @@ function FounderSign({ to, date }: { to: AbsenceTo; date: string }) {
   );
 }
 
-/** The vice dean signs the request (bottom right), next to the founder's signature (left). */
+/** The vice dean signs the request (bottom right), next to the team's signature (left). */
 function ApproverSign({ to }: { to: AbsenceTo }) {
   return (
     <div

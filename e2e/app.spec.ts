@@ -9813,7 +9813,7 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   await page.getByTestId("absence-end-0").fill("14:30");
   await expect(page.getByTestId("absence-lists")).toContainText("05/11: 1");
   await page.getByTestId("absence-to-name").fill("د. اسم تجريبي");
-  await page.getByTestId("absence-sign-name").fill("مؤسس تجريبي");
+  await page.getByTestId("absence-sign-name").fill("موقّع تجريبي");
   await page.evaluate(() => {
     const w = window as unknown as { absence: string[] };
     w.absence = [];
@@ -9845,12 +9845,13 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
     "10:00 صباحًا",
     "2:30 ظهرًا",
     "كشف بأسماء الطلاب المشاركين",
-    "مؤسس فريق BuildX HUE",
-    "أو من ينوب عنه",
-    "مؤسس تجريبي",
+    "عن فريق BuildX HUE",
+    "موقّع تجريبي",
     "أ.د/ د. اسم تجريبي",
   ])
     expect(abs).toContain(s);
+  expect(abs).not.toContain("مؤسس");
+  expect(abs).not.toContain("ينوب");
   // The students' list: who was scanned present that day, no signature column.
   expect(abs).not.toContain("طالب 2");
   expect(abs.split("كشف بأسماء")[1]).not.toContain("التوقيع\n");

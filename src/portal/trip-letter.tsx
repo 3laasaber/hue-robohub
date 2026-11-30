@@ -200,7 +200,7 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
     title: s.ab_title || "السيد الأستاذ الدكتور/",
     name: s.ab_name || "",
     role: s.ab_role || "وكيل كلية الذكاء الاصطناعي والمعلومات",
-    signRole: s.ab_sign_role || "مؤسس فريق BuildX HUE",
+    signRole: s.ab_sign_role || "عن فريق BuildX HUE",
     // Whoever signs that day writes their name: the field stays empty unless typed in.
     signName: s.ab_sign_name ?? "",
   };
@@ -629,10 +629,10 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
               </Field>
             </div>
             <div className="grid gap-3 rounded-2xl border border-[var(--line)] p-3 sm:grid-cols-2 [&>*]:min-w-0">
-              <Field label="التوقيع تحت (صفته)" hint="«أو من ينوب عنه» بتتكتب تحتها لوحدها.">
+              <Field label="التوقيع تحت (صفته)">
                 <Input value={abTo.signRole} maxLength={80} onChange={(e) => putS("ab_sign_role", e.target.value)} />
               </Field>
-              <Field label="اسم المؤسس أو نائبه (اختياري)" hint="سيبه فاضي ويتكتب بالإيد حسب مين هيمضي.">
+              <Field label="اسم اللي هيمضي (اختياري)" hint="سيبه فاضي ويتكتب بالإيد حسب مين هيمضي.">
                 <Input value={abTo.signName} maxLength={80} onChange={(e) => putS("ab_sign_name", e.target.value)} data-testid="absence-sign-name" />
               </Field>
             </div>
