@@ -1,8 +1,6 @@
 {
-  "generated_at": "2026-11-29T15:38:17.275Z",
-  "failed": [
-    "Hackathon"
-  ],
+  "generated_at": "2026-11-30T19:20:41.944Z",
+  "failed": [],
   "items": [
     {
       "id": "5df29cf5bf689b8bb144",
@@ -20,7 +18,7 @@
       "source": "بالبلدي",
       "published": "2026-11-24T09:21:07.000Z",
       "category": "Hackathon Arabic",
-      "score": 75
+      "score": 74
     },
     {
       "id": "2f576cabc650319e6148",
@@ -29,7 +27,7 @@
       "source": "موقع في الجامعة",
       "published": "2026-11-24T08:03:16.000Z",
       "category": "Robotics Arabic",
-      "score": 75
+      "score": 74
     },
     {
       "id": "a646688650435f62f368",
@@ -38,7 +36,7 @@
       "source": "تركيا عاجل",
       "published": "2026-11-24T07:49:09.000Z",
       "category": "Hackathon Arabic",
-      "score": 75
+      "score": 74
     },
     {
       "id": "f97275284652f463a4ad",
@@ -46,15 +44,6 @@
       "link": "https://news.google.com/rss/articles/CBMizAVBVV95cUxQX2VZY2s4cHBnNVVQWTRna3kwS3JXTldmWFdqSWtkRE9wUjZrQnNoMWludE9YNjJ1VmpQOGpZNzdONzg4VW01eDAtZmpRZG01QXZJZ3ZSVm5oVlBjb2p1NjF3V29hRDAwNDM2OFpmRnhvTFA1bXZqd1VuNHNrWEQ4U0ltZGxfcE5QRV81M2NSelBSQTVaRmFHUTJTXzU3M1M0UkVLdTduaFcyd3lYYWVuc0dsUzVpV2tnUFpZMm4tRVBBdl9FVEJ6elp5bGhzZ2g1aTB6M2tVbjBZbHltdjA5djM3cHZlQnBOYlByT05XU3BiRnQ5UzFLcEhlVWk3cFlvUUc0dVIwandjTkZ0eEw3SXpGRGVCcFZHQjY0ZHYzX1JrM0VYV3RfZ1NFMmMwMXFiWUhvN09UeVRJeDV0N010cl9IWDd0Tk5oVnBTelVPb1lEcWxlWFBoVjJTb3Zqd1R2UDlLcFROWlhRbi1rYWNFREVjanhXY3hFMWxZTVhSNVBXeUs5YUxfUkszanlJVk9rMmE3Z1NsQmM2TnU0T0lzb0VHT0dmN0ZueVBKM2ZpWlRMNkJONEVjRlJIOE9GOTlDZDJla1BxalBRQ1dhdEN6aW9taUlVQmt1Q1AxbnJkWjAtTENZQ25SejIyVnRSTkhoUWdLdDhpNGpBeWpsZUxCd0kzYzNnZHNfRTBoQXh1WHgwaG1ITmNqVUt0RFpjRVk1LXBhYVVVTzVXUS1lYWJvWENtUGI5VTU4SGlzUjNxZ1Z0cDhDX0F2OUsycVBPUWYzZWVaOUVvZDVMNnh2dmpPdFRuNHdQeGNUTmt4N29YbHlSaUNFUXd1enk1Z0NPaG1WQmktTVRUTEo2VlFubXF6NExvRVhEZ2pVX3NBVy1EMEN1THpzd3lSbjdObHV0RjZLR0FuTjJnczVSanNEOWg5Mkd5QkNkY1JQSXBXSNIB0gVBVV95cUxOVFNNa1o2ZC1wcXJrRHFrekxxWkN6c2o4dlRMSGk0X2pRTm40Z2RUM0NLNnVvSkdPMDg1Q0RBLTRqbFNPUFpEeE9TdFhkNDYzUEZ2LW9kbXVMNlZ0MVJhZGtDaVV3eWJlby13cXRqYXBpSEdzWk9hUUJyaDVMNUcyc0tNMTVwVDY5MlNqUlVlQ1dsTVMxT1YzTl9yLVMxTDNQVlpWeHRybWFJZHpsZGJKRFF0R0lwakpUS2RhdUlRMEtGeUNnTjc1VTNMTzV4WG8tU3hGQ3ktNXNPYUdSS2RXbmc1dERUa3ZTWWNhRTVUNnV2RnJwdjJuSzVacndyXzduZFkxRFg1alpBSURNdFQtVE5VdUhzbmhiRTUyaHMxQk5wbVRSU1ExQ2ZDaHJaMlVQQWxmY1lkMGo1MVBXbWdLQ2hVbGhUOFZkeEg0M3dNYkpkSEtwVERBYnBVcTl0LWFIN0w2dUFvOTR2MUVrRTdFRFZYcnlUNU84d1ozdmMxOGF1OTlkSGdfSkQ1NDc1Q1ZVVjlUSWdKREFzZGZoTE9QbDVCUlZtOEoydHZ0eXdEaEIxYjNkMHp3cmxyR0VnT1VnVG8weHZKNFRWa0lWbW5VREZ0N0V4NFZzSXN5Y0p1cDBfYmRsdGZMUjJNTnc5ZlJzN1l2VnQ0NmtwSGg1aUlhaF8yNWpGRHFweWlsNjdhenhKQ3pkWmdLbm5EUm12TXNZS0JFUXVudkdIa1NJMTJHWktfcms5R0NqSnk3YndyZlU5ZFNOTkhUSDZsdmlXUGhCTWRIRjFCdGRqVkJDMElyMlN2a3E5cTFOdVdrem5NVkZxMUU2Rk1ZUWR0VFhVY2dQYWFjN09ZNjdINnEyaUQ3cnVYd0ZSYzl1UW1NN2NlTnZTckdDbThaQU5FTkxTNnFMc1gwTlhfaVg2b3dKRWkwb256M2V3cWJmbUNCenJYbFplZw?oc=5",
       "source": "Masrawy",
       "published": "2026-11-24T04:40:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 75
-    },
-    {
-      "id": "a69e6f53702fcfb8f410",
-      "title": "جامعة القاهرة تعلن الفائزين في هاكاثون الذكاء الاصطناعي ومسابقة مشروعات التخرج - بوابة دار الهلال",
-      "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBSYUZaYWlUY19wWmEzTW9CZzV1dkE5am9ST0lEOWROMWJEYkhLbVB3ZjJNODJPTVdpSzVxOW1HYlVKa1czUnN3QXhVcWc1LTdRb1E?oc=5",
-      "source": "بوابة دار الهلال",
-      "published": "2026-11-23T12:22:48.000Z",
       "category": "Hackathon Arabic",
       "score": 74
     },
@@ -65,7 +54,7 @@
       "source": "المصري اليوم",
       "published": "2026-11-23T08:03:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 74
+      "score": 73
     },
     {
       "id": "ad6475c6115f5afbe6f5",
@@ -74,7 +63,7 @@
       "source": "بوابة التكنولوجيا المالية",
       "published": "2026-11-23T07:29:16.000Z",
       "category": "Hackathon Arabic",
-      "score": 74
+      "score": 73
     },
     {
       "id": "489193039e7be25ef178",
@@ -83,7 +72,25 @@
       "source": "اليوم السابع",
       "published": "2026-11-21T08:00:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 72
+      "score": 71
+    },
+    {
+      "id": "ca918330ac08faa44361",
+      "title": "\"كروكو مارين\"يحصد المركز الثاني عالميًا بمسابقة الغواصات البحرية ذاتيةالتشغيل - الهيئة الوطنية للإعلام",
+      "link": "https://news.google.com/rss/articles/CBMi-wRBVV95cUxOeDRWQXJhZllpZllkVG9VWHRiZGE3T2ZGVGZic2QzbUk3SFh3b2FzbU5uLW9hdEpCbThsckdITVFjbVJEcmNydFVUcExuUXpFbFR1UUhSUXpULWx3UFE0akZuVVpxMFdMX1k4b0d4SnJFazBiV2RRajljZTlXeXJsOG91RVlPMzcyaGFBMlN3WjVZQW1CZ2dBc2VlSUhxa282WmNfdDRfamtwV3BaakNsY2FHV2xKTmF4dEd2UEd5NVA4cjZQejJhWG9JSFQ3OGdIMnd5Y0V2NmRYUlZGV2gweEZwM1ZSYWt1YnRQUG9scTdxNmxGSDhHUGl0bzJIQVRSdTRlMTBBOTMwb0swRG1faWtVMGM5VlFZMnhMdFE3a2kyV250SEpYQUhvdVNJbTV2Z20wcnZJUnhvUGRkWENIQkhNemtFai1LajNZT3QweTR1RXVhaWlZQmJHVy1PQzdiWmtOeE1IMmxuX1JLeng4cF9xWkJ3QWo3SzBYRkVyd1BpTjBLQXVjWjVXQ0RUbFFUVXI0UklTUE5jMDJKZUs5VG1qa0wyenRreW1BNVY2elVMd3RKTGtfckVVZXQ0LWstSEJ5Y1RSMU1ERkJWTGFhSFhMc2hCN2h6Y2tfbGpKbWZGcmVxTVNzY1FWcGUyU01OWlpMX1A3YWhhdzVEeGNIcElzel92RWVUaXIzaXJqV09GYzBfc0VSYXlhRl9HZFRRLS05YUtIV1J6a3o0WXpZYjhYWkp1SEtmUlI5MDZyU1dqdkp6cG5sQ0tKSzRIUGVqV04xWlI0OF9IZHdDVW9YejlqZ3pfMnpRY3kxbzVNUDB4dzdFOWNHUWk2NA?oc=5",
+      "source": "الهيئة الوطنية للإعلام",
+      "published": "2026-11-29T19:40:00.000Z",
+      "category": "Robotics Arabic",
+      "score": 65
+    },
+    {
+      "id": "ba44569cb13e535732d6",
+      "title": "جامعة مصرية تفوز في مسابقة متقدمة للروبوتات - صحيفة الخليج",
+      "link": "https://news.google.com/rss/articles/CBMigARBVV95cUxOQmh3dVMzY3RVUXFHTkIwNmpkcjlTRzhIUlliTVNqOHdOOWI4NlNxWGd2R0xQMVNEQU9ETmthYkx3QTNKR185a2dzU2NWSkVwZ01WU3pOX1puRmdfUUxXOUdpWVNSV1RqVmhhb1hQYWc3d0YwX0R6QkR1TFVXQVJ1bzBWMjNQaDlYZ01ydVZxa0laZkotSEhlVTBJVGU3Q21lX3RUeFlVV3B4azlBeVYtbnZMVmRNRVlXMUZnWnVSdDcxbWh0UEZoLXpXbUVoODNKdmwydm0wdzRSbzloR1A3YUdWWjdOd1MweTZXTmdRdHVVTkNGOW85TldTYWNKdHlxSDlNbklObVNmbXNVMzYyMGR4QVFGNldNZFVJY2ZNLXpieXNQMmsyNmp5TmZSdURYUVJscUdQdzhSTEJaa3R5WmswZFdscTVNQTY0bjhJZjVXY0lzXzhtZGxWOFBBVkxnY0R3MkxpbXV0NkhGNTVGR0FadmplYU15dHV0WkZYb0JrN0VoeUEzTUNkRldIWHRKd3ZyMXc1QnVBS3VZNDYzUjhiazdQRXZyRW5lS1Y2Skd3d3ZTVFBXZV9wTDhIQVlkcG5uWnJnV2NZbzExMTJlRXZxLUgySEhvOVB4UklueWpabTVPU2p2SXJjcUNiTHBwWHc3aW10TnhlUUN4d2lRMw?oc=5",
+      "source": "صحيفة الخليج",
+      "published": "2026-11-09T08:00:00.000Z",
+      "category": "Robotics Arabic",
+      "score": 65
     },
     {
       "id": "01b92d9f8f5457c02062",
@@ -104,15 +111,6 @@
       "score": 65
     },
     {
-      "id": "3f2a370605645a50fb28",
-      "title": "\"Play2Be\" مشروع طلابي يحصد جائزة 40 ألف جنيه في مسابقة طلاب الجامعات - Masrawy",
-      "link": "https://news.google.com/rss/articles/CBMimwRBVV95cUxPRFF2NXQwN2dxYWt0ZDduSXZZemJOWFBiWHpuR3lrdm9TNFlYdHdJZDhwektGYzc5aE54d3YtM0REbGw0N1Z4SDI3bk5DSmlRV2F2Q3lWTURERGUyR1NjRWwxWWpQcTZCTnNkaEp0VXY0RWZQZk5LbG5zN2tKdHpNMHNra3UyYXdCR1dfTjRHd25rREJQVEtvT1VzX3Jfb0Z6MVRVNGhPeTU2dHFnUldtTWhsa2VDN2FIZTVfUEZoQzJ6R1VVSEw2WUlxTVJQUlZrbGNhSWVsMGJSMHoteVdFUFNUajFxR2FOM29hYnI1UUFFdUxBSnA4eUJsNTJvY3RxNVhDU2xGNko3X0lLajVRZTROSUNiN29tOGhvYTIwaEVHSHV6N1dfakhmZ2NEQWhLLXdxaEYwMkg1aTBXcy1aWEJkTU9nTUtZMlNuSUFIOGFxNENrRDdUZEJGdktqdXIxNTkteGxhNm5lZlZfOG5xVWlRazFQWFJGaEE5VktaMWV0R0o4OThUSFJnY0dNcGFMM1gyczdRbHNxWko5QWZtLWlQM21VZ0hvdmhRX3ZTNFRsRjlQaWtHQkxHSFp3NmJUZVRzMkJLRHdNYW1Zc3BrYVBNc3h1UEsweTBWRFVrU0dyb3l1SkktQU14eUlENnpQQ2paMnJ4QkRjbGhJNDNTYWptMW5WYmllczJ3a2EyRzJmRm15VUhsMmE2c9IBoARBVV95cUxQVjBNYUNQS3BmR1ZvN2JBQ2dZeFpOaUVMUm1DU0Q1WXIzQThhRzBtXzcxMThsSnp1TE1NYzhLVVlUSXItaFppV0oycm1UcTBkdXRDOEdnb1phZFluNHhxUHN1QjRyZmx0a1d6NEFfOG1yY0p1cnN0VldKOEcwZGpaRjk3TEZqVjdZUTZrTDNXX0FONGhUcTdEck9rNkdrYjVrOGZvckVjY1ItTDZGZVRELVd0S2hpVnRLQnBHa3NKWF95TXhVeTgzMHRmVFpTU21NLXF0TjA1bW5uUVBZbVAyUEp0cWNOaWtOQlBtMEpLZ29zTnVTaDZmNlhiYXh2bi15allzcF81bHZjS0xtLU8wYWdsblJUNWhzejlJTHN5cHNaMzdMOUoxal9BV0w1aGlWWTgzQjItcXBrLWRySHhLQjJFSnBla1h1WkZMSmh2MWVxb2JLYVFUY2ZlMWRZM0pLMi0xS296NDRUdjluM2tfczFWc0VSdDZaYXFtOW8tRGJqWU84ZkNHSkFzYXp5ZW0tWnpjWkxkWHlnYVBxajBJS1F2N01QRVJJOUFabUFUNVdIX09FeWh0Z0ZEZTRWQlJoX2FhQUxOTVJHOS10S0NMSXZHV25Nbmk3ZUExbzV3MjVlMGZKN1gyRFRiQW1zUHEwMm14MGdpSEYwUDl3NmgtTW9NNFZsd3hYREZUdG5PR3FYdW9JMVRBYnExVTc4RHd1?oc=5",
-      "source": "Masrawy",
-      "published": "2026-10-20T07:00:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 65
-    },
-    {
       "id": "741a8cbaeaf59ccae8b2",
       "title": "بجوائز 450 ألف جنيه.. «جامعة مصر للمعلوماتية» تعلن فوز 6 فرق في هاكاثون الذكاء الاصطناعي - المصري اليوم",
       "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBFOVdkZUdaWTEyTVU1T2hKaGU2UkZhN2FxUzZZU2Y3WGRDd0ZNZVVGSHd0OFlqV081ckYzNkJ4UTJHdENzd0hRVFRWdmE0XzVFMHdwTWY2MjdSMHBsUGZV?oc=5",
@@ -120,15 +118,6 @@
       "published": "2026-10-19T07:00:00.000Z",
       "category": "Hackathon Arabic",
       "score": 65
-    },
-    {
-      "id": "917cb03185bc2a5844ce",
-      "title": "البيت الروسي بالقاهرة: مشاركة 100 طالب مصري في مهرجان الابتكارات الزراعية لتعزيز التعاون بين البلدين - مبتدا",
-      "link": "https://news.google.com/rss/articles/CBMi9gVBVV95cUxPV1RvQVF0enBaMmFLelZwTUJ2ZkVUQ0N2SWVLRlZKM3ZvUWJBTGpBTmszb3RqaDVxY0hHU3dOMmJLS2tKam9tOFI5NjdVdWlnRDVPcE5TUllob0ptdkVCUkxITjlzZEVRZUdSV0VtZ25xeHV2d3MwQ19BTDljWXg4V01lMFlXaXB4S2ZZUnZnUmFxQkJoWUJKZkFLYk91YlgzRXpGbEZIek0wWExBRFdjWkF2X09VZ0RaWVRHb2xvRloxS1ZWckpOaHFzNmdxdlR6YVg4UHNCOU1IUDNaUTdMNjlIU1hIaUZQWDRDNVZKTFNuOEM3VmpGVmwxNTBRRnVoQ0lfaXpka2szRGJXVTY5eUdwWG9BU29BMFlOQ2NOb3Jnd0Vxa1h3RTRVUW5udVNhclFMdi16VE0zOVdlSUtUVDYzODhCY2ZxZi1HUlpsOFlpS0VZN21TcU5nVDZrRlI2SUVjM3YxSGVNSTNJN2hoMUlPU3BSeEtVU3A2M2RZbVN3OFZ1c1VyWElqVzZhanJYcUczR1JqZGI1Z0hCcFJEX19DNDI4QUJUR2FCUnZqYm5HODRpc01QSHFFd1JwLW9GZlI4VmN0N3pnVjdkUlNubjN5VllhV01nSHJrM0x2aTVGaFpXM0EyQzVIYkxoZG5iVkVmQjZQSVA5dkNOdG1VelpuSkk0Qkx0WkM4NG9xSENBUllzanlRMHBWbXJPMWswT3NnSnV3MWFteFkwV0ZZN25xd1ZhNnlkZEo4Z21nY2J0T1I5LW1LbHlYRFJLZ2hXUXFlT0MyeFFOTmlHenQ1ejJuOUpUZkVINkd6bUtCZ29EVi1NamFreV9HeXQ0LTBvOEdoRjlzeHBpWnhNdUV5Qjh5SDVnbVVFUkt5dVN2bFY4aDh6TVdZOFZSZUY5bjgzWjdLLVFwbFhiLTFlMVQ1Y1R5WWNEWFpmRkM4eEdTMW9LMlVBaURZWWx3ZE1RelJJalRpRl9uNkUyS2o1VGVsUFAzZlczZw?oc=5",
-      "source": "مبتدا",
-      "published": "2026-11-17T17:44:53.000Z",
-      "category": "Robotics Arabic",
-      "score": 54
     },
     {
       "id": "15ccd548c86945ef3ef0",
