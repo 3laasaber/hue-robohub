@@ -575,6 +575,11 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
                       </Field>
                     </div>
                   )}
+                  <div className="sm:col-span-2">
+                    <Field label="الفترات الدراسية (اختياري)" hint="بتتكتب جنب اليوم، مثلاً: الفترة الثانية والثالثة والرابعة.">
+                      <Input value={x.note ?? ""} maxLength={120} placeholder="الفترة الثانية والثالثة والرابعة" onChange={(e) => setPeriod(i, { note: e.target.value || undefined })} data-testid={`absence-note-${i}`} />
+                    </Field>
+                  </div>
                 </div>
               ))}
               <Button size="sm" icon="plus" disabled={curPeriods.length >= 8} onClick={() => putPeriods([...curPeriods, { from: "" }])} data-testid="absence-add">

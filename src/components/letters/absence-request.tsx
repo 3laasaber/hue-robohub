@@ -13,7 +13,14 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export type AbsenceKind = "workshop" | "expo" | "event";
 export type AbsenceMode = "team" | "students";
 /** A day (or a run of days), and for a workshop its hours ("HH:MM", 24h). */
-export type AbsencePeriod = { from: string; to?: string; start?: string; end?: string };
+export type AbsencePeriod = {
+  from: string;
+  to?: string;
+  start?: string;
+  end?: string;
+  /** Which lecture periods, in words (e.g. «الفترة الثانية والثالثة والرابعة»). */
+  note?: string;
+};
 export type Absence = {
   kind: AbsenceKind;
   periods: AbsencePeriod[];
@@ -122,6 +129,7 @@ export function PeriodText({ p, hours }: { p: AbsencePeriod; hours: boolean }) {
           )}
         </>
       )}
+      {p.note?.trim() && <> ({p.note.trim()})</>}
     </>
   );
 }
