@@ -101,6 +101,8 @@ test("the guide never blocks the page: links and buttons around it still work", 
 
 test("clicking the mascot opens the guide menu; it answers questions and takes you there", async ({ page }) => {
   const errors = collectErrors(page);
+  // Keep the roadmap answer deterministic instead of depending on the CI run date.
+  await page.clock.setFixedTime(new Date("2026-10-15T12:00:00Z"));
   await withGuide(page);
   await page.goto("/");
   await page.mouse.move(500, 400);
