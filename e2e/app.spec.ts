@@ -2507,6 +2507,7 @@ test("«add to the app» gives a student a password and sends it with their emai
   const wa = decodeURIComponent(
     (await page.getByRole("link", { name: "إرسال على واتساب" }).getAttribute("href")) ?? "",
   );
+  expect(wa).toMatch(/^https:\/\/wa\.me\/201000000000\?text=/);
   expect(wa).toContain("الإيميل: student@example.com");
   expect(wa).toContain("كلمة السر: 613507");
   RPC.staff_student_app_invite = saved;
