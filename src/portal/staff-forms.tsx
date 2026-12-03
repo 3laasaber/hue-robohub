@@ -96,6 +96,7 @@ type Response = {
   name_en?: string | null;
   /** Groups the team put this person in after the form (a slot, a team, "on the bus"…). */
   tags?: string[];
+  embedded_accepted?: string[];
   /** Their seat on their bus (the seat map), while they stay on that bus. */
   seat?: number | null;
   created_at: string;
@@ -252,20 +253,21 @@ const TEMPLATES: { k: string; ar: string; title: string; intro: string; team?: b
     k: "embedded-teams",
     ar: "Embedded Systems — تيمات من 5",
     title: "تكوين تيمات Embedded Systems",
-    intro: "كل تيم 5 أفراد. اختار لحد 4 من صحابك اللي سجلوا قبلك برقم الموبايل أو كود الطلب. لو معندكش أصحاب سيب الخانات فاضية، هنوزعك تلقائيًا. الأولوية للبنات مع البنات والولاد مع الولاد، والتوزيع النهائي بعد مراجعة الإدارة.",
+    intro: "كل تيم 5 أفراد. اكتب أرقام لحد 4 أصحاب حتى لو لسه مسجلوش. الموافقة من حساب صاحبك بعد التسجيل. لو معندكش أصحاب سيب الخانات فاضية.",
     fields: () => [
       f("name", "الاسم بالكامل", "Full name"),
       f("phone", "رقم الموبايل (واتساب)", "Mobile (WhatsApp)"),
       f("email", "الإيميل", "Email"),
       f("text", "الرقم الجامعي", "University ID"),
       f("select", "السنة الدراسية", "Academic year", true, YEARS),
+      f("member", "رقم عضوية BuildX", "BuildX membership number"),
       f("select", "النوع (لتوزيع تيمات التدريب)", "Embedded cohort gender", true, ["ذكر", "أنثى", "أفضل عدم الإجابة"]),
       f("select", "حضرت الـ Workshop 1 اللي فات؟", "Did you attend Workshop 1?", true, ["أيوه", "لأ"]),
       f("select", "حضرت الـ Workshop 2 اللي فات؟", "Did you attend Workshop 2?", true, ["أيوه", "لأ"]),
       f("select", "مستواك في Arduino؟", "Arduino experience", true, ["مبتدئ", "متوسط", "متقدم"]),
       f("select", "عندك Arduino Kit؟", "Do you have an Arduino kit?", true, ["أيوه", "لأ"]),
       f("select", "تحب تكون Team Leader؟", "Preferred role", true, ["Team Leader", "Team Member", "أي دور"]),
-      ...[1, 2, 3, 4].map(n => ({ ...f("friend", `صاحبك ${n} (اختياري)`, `Friend ${n} (optional)`, false), help_ar: "اكتب رقم صاحبه المسجل في نفس الفورم أو كود طلبه، أو سيبها فاضية." })),
+      ...[1, 2, 3, 4].map(n => ({ ...f("phone", `صاحبك ${n} (اختياري)`, `Embedded friend phone ${n}`, false), help_ar: "اكتب رقم الموبايل حتى لو صاحبك لسه مسجلش." })),
     ],
   },
   { k: "blank", ar: "فورم فاضي", title: "فورم جديد", intro: "", fields: () => [f("name", "الاسم", "Name"), f("phone", "رقم الموبايل", "Mobile"), f("email", "الإيميل (بنبعتلك عليه التأكيد والـ QR)", "Email (we send your confirmation and QR here)")] },
@@ -1591,7 +1593,7 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
   const cohortGender = form.fields.find(fl => fl.label_en === "Embedded cohort gender" && fl.type === "select");
   const embeddedOf = cohortGender ? (r: Response): EmbeddedPerson => ({
     id: r.id,
-    friends: [...new Set(friendFields.map(fl => idByRef.get(String(r.answers[fl.id] ?? "").trim().toUpperCase())).filter((id): id is string => !!id && id !== r.id))],
+    friends: [...new Set((r.embedded_accepted ?? []).filter(id => id !== r.id))],
     gender: r.answers[cohortGender.id] === "أنثى" ? "female" : r.answers[cohortGender.id] === "ذكر" ? "male" : "unknown",
   }) : undefined;
   const hasTeams = groups.some(([g]) => isTeamTag(g));
@@ -1710,7 +1712,7 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
             Excel اللي حضروا
           </Button>
         )}
-        {(friendQ || hasTeams) && (
+        {(friendQ || cohortGender || hasTeams) && (
           <Button size="sm" icon="users" disabled={!data.responses.length} onClick={() => setTeaming(true)} data-testid="teams-open">
             {hasTeams ? "التيمات" : "قسّم على تيمات"}
           </Button>
