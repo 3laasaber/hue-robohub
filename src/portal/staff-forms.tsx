@@ -22,6 +22,7 @@ import { FormPdfSheet } from "./form-pdf";
 import { TripLetterSheet, type TripSet } from "./trip-letter";
 import { cairoDay } from "@/components/letters/absence-request";
 import { TEAM_TAG, isTeamTag, makeTeams, teamName } from "@/lib/teams";
+import { makeEmbeddedTeams, type EmbeddedPerson } from "@/lib/embedded-teams";
 
 /** The bus a person is on, from their groups («أتوبيس 2» → 2), or 0. */
 const BUS = /^أتوبيس (\d+)$/;
@@ -245,6 +246,26 @@ const TEMPLATES: { k: string; ar: string; title: string; intro: string; team?: b
       f("text", "الرقم الجامعي", "University ID"),
       f("select", "السنة الدراسية", "Academic year", true, YEARS),
       { ...f("friend", "عايز تبقى مع صاحبك؟ اكتب رقمه أو كود طلبه", "With a friend? Their mobile or request code", false), help_ar: "سيبها فاضية لو مالكش حد، وهندخّلك تيم بنفسنا." },
+    ],
+  },
+  {
+    k: "embedded-teams",
+    ar: "Embedded Systems — تيمات من 5",
+    title: "تكوين تيمات Embedded Systems",
+    intro: "كل تيم 5 أفراد. اختار لحد 4 من صحابك اللي سجلوا قبلك برقم الموبايل أو كود الطلب. لو معندكش أصحاب سيب الخانات فاضية، هنوزعك تلقائيًا. الأولوية للبنات مع البنات والولاد مع الولاد، والتوزيع النهائي بعد مراجعة الإدارة.",
+    fields: () => [
+      f("name", "الاسم بالكامل", "Full name"),
+      f("phone", "رقم الموبايل (واتساب)", "Mobile (WhatsApp)"),
+      f("email", "الإيميل", "Email"),
+      f("text", "الرقم الجامعي", "University ID"),
+      f("select", "السنة الدراسية", "Academic year", true, YEARS),
+      f("select", "النوع (لتوزيع تيمات التدريب)", "Embedded cohort gender", true, ["ذكر", "أنثى", "أفضل عدم الإجابة"]),
+      f("select", "حضرت الـ Workshop 1 اللي فات؟", "Did you attend Workshop 1?", true, ["أيوه", "لأ"]),
+      f("select", "حضرت الـ Workshop 2 اللي فات؟", "Did you attend Workshop 2?", true, ["أيوه", "لأ"]),
+      f("select", "مستواك في Arduino؟", "Arduino experience", true, ["مبتدئ", "متوسط", "متقدم"]),
+      f("select", "عندك Arduino Kit؟", "Do you have an Arduino kit?", true, ["أيوه", "لأ"]),
+      f("select", "تحب تكون Team Leader؟", "Preferred role", true, ["Team Leader", "Team Member", "أي دور"]),
+      ...[1, 2, 3, 4].map(n => ({ ...f("friend", `صاحبك ${n} (اختياري)`, `Friend ${n} (optional)`, false), help_ar: "اكتب رقم صاحبه المسجل في نفس الفورم أو كود طلبه، أو سيبها فاضية." })),
     ],
   },
   { k: "blank", ar: "فورم فاضي", title: "فورم جديد", intro: "", fields: () => [f("name", "الاسم", "Name"), f("phone", "رقم الموبايل", "Mobile"), f("email", "الإيميل (بنبعتلك عليه التأكيد والـ QR)", "Email (we send your confirmation and QR here)")] },
@@ -920,29 +941,31 @@ const TEAM_PREFIXES = ["A", "B", "R", "Team ", "تيم "];
  * is spread at random so the teams come out even. Each team is a group on the responses («تيم A1»),
  * so it shows in the filters, the Excel and the event file.
  */
-function TeamsSheet({ responses, friendOf, busy, onClose, onApply }: {
+function TeamsSheet({ responses, friendOf, embeddedOf, busy, onClose, onApply }: {
   responses: Response[];
   /** Each person's friend (the response they named), if any. */
   friendOf: (r: Response) => string | null;
+  embeddedOf?: (r: Response) => EmbeddedPerson;
   busy: boolean;
   onClose: () => void;
   onApply: (assign: Map<string, string>) => Promise<void>;
 }) {
   const hasAccepted = responses.some((r) => r.status === "accepted");
   const [who, setWho] = useState<"accepted" | "all">(hasAccepted ? "accepted" : "all");
-  const [size, setSize] = useState(4);
+  const [size, setSize] = useState(embeddedOf ? 5 : 4);
   const [prefix, setPrefix] = useState("A");
   const [seed, setSeed] = useState(0);
   const people = useMemo(() => responses.filter((r) => (who === "accepted" ? r.status === "accepted" : r.status !== "rejected")), [responses, who]);
-  const teams = useMemo(() => makeTeams(people.map((r) => ({ id: r.id, friend: friendOf(r) })), size), [people, size, seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const result = useMemo(() => embeddedOf ? makeEmbeddedTeams(people.map(embeddedOf)) : null, [people, seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const teams = useMemo(() => result?.teams ?? makeTeams(people.map((r) => ({ id: r.id, friend: friendOf(r) })), size), [people, size, seed, result]); // eslint-disable-line react-hooks/exhaustive-deps
   const byId = new Map(people.map((r) => [r.id, r]));
   const names = teams.map((_, i) => teamName(prefix, i).trim());
-  const withFriend = people.filter((r) => friendOf(r)).length;
+  const withFriend = people.filter((r) => embeddedOf ? embeddedOf(r).friends.length : friendOf(r)).length;
   return (
     <Sheet open onClose={onClose} title="قسّم على تيمات">
       <div className="grid gap-3" data-testid="teams-sheet">
         <p className="rounded-xl bg-cyan/10 px-3 py-2 text-sm text-ice">
-          اللي كتب رقم صاحبه بيبقى معاه في نفس التيم ({withFriend}). الباقي بيتوزّع عشوائي عشان التيمات تبقى قد بعض.
+          {embeddedOf ? "الأولوية للأصدقاء ثم تيمات من نفس النوع. راجع التيمات المختلطة أو غير المكتملة قبل الحفظ." : `اللي كتب رقم صاحبه بيبقى معاه في نفس التيم (${withFriend}). الباقي بيتوزّع عشوائي عشان التيمات تبقى قد بعض.`}
         </p>
         <div className="flex flex-wrap gap-2">
           {hasAccepted && (
@@ -956,7 +979,7 @@ function TeamsSheet({ responses, friendOf, busy, onClose, onApply }: {
         </div>
         <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <Field label="عدد التيم">
-            <Input type="number" inputMode="numeric" min={2} max={10} dir="ltr" value={String(size)} onChange={(e) => setSize(Math.max(2, Math.min(10, Number(e.target.value) || 4)))} data-testid="teams-size" />
+            <Input type="number" inputMode="numeric" min={2} max={10} disabled={!!embeddedOf} dir="ltr" value={String(size)} onChange={(e) => setSize(Math.max(2, Math.min(10, Number(e.target.value) || 4)))} data-testid="teams-size" />
           </Field>
           <Field label="أسامي التيمات" hint={`${names[0] ?? ""}، ${names[1] ?? ""}…`}>
             <Input value={prefix} maxLength={12} onChange={(e) => setPrefix(e.target.value)} />
@@ -969,6 +992,13 @@ function TeamsSheet({ responses, friendOf, busy, onClose, onApply }: {
             </Chip>
           ))}
         </div>
+        {result && (result.conflicts.length > 0 || result.incomplete.length > 0 || result.mixed.length > 0) && (
+          <div className="rounded-xl border border-warn/30 p-3 text-sm text-frost">
+            {result.conflicts.length > 0 && <p>في مجموعات أصدقاء أكبر من 5. لازم تراجعها قبل الحفظ: {result.conflicts.map(g => g.map(id => byId.get(id)?.name || id).join("، ")).join(" | ")}</p>}
+            {result.incomplete.length > 0 && <p>{result.incomplete.length} تيم غير مكتمل — محتاج مراجعة.</p>}
+            {result.mixed.length > 0 && <p>{result.mixed.length} تيم مختلط أو بنوع غير محدد — راجعه قبل الحفظ.</p>}
+          </div>
+        )}
         <div className="grid max-h-[45svh] gap-2 overflow-y-auto" data-testid="teams-preview">
           {teams.map((t, i) => (
             <div key={i} className="rounded-xl border border-[var(--line)] px-3 py-2">
@@ -986,7 +1016,7 @@ function TeamsSheet({ responses, friendOf, busy, onClose, onApply }: {
           <Button
             variant="primary"
             loading={busy}
-            disabled={!teams.length || !prefix.trim()}
+            disabled={!teams.length || !prefix.trim() || !!result?.conflicts.length || !!result?.incomplete.length}
             onClick={() => void onApply(new Map(teams.flatMap((t, i) => t.map((id) => [id, names[i]] as [string, string]))))}
             data-testid="teams-save"
           >
@@ -1558,6 +1588,12 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
   const friendQ = form.fields.find((fl) => fl.type === "friend");
   const idByRef = new Map(data.responses.map((r) => [r.ref, r.id]));
   const friendOf = (r: Response) => (friendQ ? (idByRef.get(String(r.answers[friendQ.id] ?? "").trim().toUpperCase()) ?? null) : null);
+  const cohortGender = form.fields.find(fl => fl.label_en === "Embedded cohort gender" && fl.type === "select");
+  const embeddedOf = cohortGender ? (r: Response): EmbeddedPerson => ({
+    id: r.id,
+    friends: [...new Set(friendFields.map(fl => idByRef.get(String(r.answers[fl.id] ?? "").trim().toUpperCase())).filter((id): id is string => !!id && id !== r.id))],
+    gender: r.answers[cohortGender.id] === "أنثى" ? "female" : r.answers[cohortGender.id] === "ذكر" ? "male" : "unknown",
+  }) : undefined;
   const hasTeams = groups.some(([g]) => isTeamTag(g));
   /** Save the teams: each one's team replaces any team they had; everyone else is taken out of theirs. */
   const saveTeams = async (assign: Map<string, string>) => {
@@ -1881,7 +1917,7 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
           }}
         />
       )}
-      {teaming && <TeamsSheet responses={data.responses} friendOf={friendOf} busy={bulkBusy} onClose={() => setTeaming(false)} onApply={saveTeams} />}
+      {teaming && <TeamsSheet responses={data.responses} friendOf={friendOf} embeddedOf={embeddedOf} busy={bulkBusy} onClose={() => setTeaming(false)} onApply={saveTeams} />}
       {busOpen && (
         <TripLetterSheet
           me={me}
