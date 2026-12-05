@@ -736,7 +736,7 @@ function AcceptSheet({
         p_group: group.trim(),
       });
       // Adds them to the app and sends their email + password (email, and a WhatsApp note).
-      const issued = [await inviteToApp(studentId, app.email)];
+      const issued = [await inviteToApp(studentId, app.email, app.phone)];
       const row = (await sb()
         .from("applications")
         .select("*")

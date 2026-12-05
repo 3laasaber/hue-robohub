@@ -61,6 +61,7 @@ export type PinItem = {
   group: string;
   pin: string;
   email?: string | null;
+  phone?: string | null;
   sent?: { email: string; whatsapp: string };
 };
 
@@ -70,14 +71,14 @@ export type PinItem = {
  * sending; the password comes back once so the trainer can also hand it over or send it on WhatsApp.
  * A taken or bad email doesn't block it: it goes out without the email.
  */
-export async function inviteToApp(id: string, email?: string | null): Promise<PinItem> {
+export async function inviteToApp(id: string, email?: string | null, phone?: string | null): Promise<PinItem> {
   const clean = email?.trim() || null;
   try {
-    return await rpc<PinItem>("staff_student_app_invite", { p_id: id, p_email: clean });
+    return { ...await rpc<PinItem>("staff_student_app_invite", { p_id: id, p_email: clean }), phone };
   } catch (e) {
     if (clean && /email_taken|invalid_email|students_email/i.test(errorText(e))) {
       toast("الإيميل ده مستخدم لطالب تاني أو مش صحيح، فاتبعتت البيانات من غيره.", "info");
-      return await rpc<PinItem>("staff_student_app_invite", { p_id: id, p_email: null });
+      return { ...await rpc<PinItem>("staff_student_app_invite", { p_id: id, p_email: null }), phone };
     }
     throw e;
   }
@@ -389,7 +390,7 @@ function StudentSheet({
           code: string;
         };
         toast(`اتضاف ${row.full_name} · ${created.code}`);
-        if (form.withPin) pinsSoFar.current = [...pinsSoFar.current, await inviteToApp(created.id)];
+        if (form.withPin) pinsSoFar.current = [...pinsSoFar.current, await inviteToApp(created.id, undefined, row.phone)];
         if (next) {
           setAdded((a) => [...a, { name: row.full_name, code: created.code }]);
           setForm((f) => ({ ...f, code: "", name: "", phone: "", email: "", notes: "", barcode: "" }));
@@ -430,7 +431,7 @@ function StudentSheet({
       return;
     setInviting(true);
     try {
-      onPins([await inviteToApp(s.id, form.email)]);
+      onPins([await inviteToApp(s.id, form.email, s.phone)]);
       refreshStudents().catch(() => undefined);
     } catch (e) {
       toast.error(e);
@@ -896,7 +897,7 @@ function PinsSheet({
     setBusy(true);
     try {
       onPins(
-        await rpc<PinItem[]>("staff_set_pins", { p_ids: target.map((s) => s.id), p_only_missing: !all }),
+        (await rpc<PinItem[]>("staff_set_pins", { p_ids: target.map((s) => s.id), p_only_missing: !all })).map((p) => ({ ...p, phone: target.find((s) => s.id === p.id)?.phone })),
       );
       refreshStudents().catch(() => undefined);
       onClose();
@@ -993,9 +994,9 @@ export function PinResults({ items, onClose }: { items: PinItem[] | null; onClos
   if (!items) return null;
   const text = items.map((p) => `${p.name} — ${p.code} — رمز الدخول: ${p.pin}`).join("\n");
   const one = items.length === 1 ? items[0]! : null;
-  const msg = one
-    ? `أهلاً ${one.name}\nبيانات دخولك على تطبيق BuildX HUE:\n${one.email ? `الإيميل: ${one.email}\n` : ""}رقم الطالب: ${one.code}\nكلمة السر: ${one.pin}\n${loginUrl(one.code)}\nغيّر كلمة السر من جوه التطبيق بعد ما تدخل.`
-    : "";
+  const messageFor = (p: PinItem) => `أهلاً ${p.name}\nبيانات دخولك على تطبيق BuildX HUE:\n${p.email ? `الإيميل: ${p.email}\n` : ""}رقم الطالب: ${p.code}\nكلمة السر: ${p.pin}\n${loginUrl(p.code)}\nغيّر كلمة السر من جوه التطبيق بعد ما تدخل.`;
+  const msg = one ? messageFor(one) : "";
+  const waLink = one ? whatsappLink(one.phone, msg) : null;
   return (
     <>
       <Sheet
@@ -1037,6 +1038,13 @@ export function PinResults({ items, onClose }: { items: PinItem[] | null; onClos
                       >
                         {p.pin}
                       </td>
+                      <td className="px-2 py-2">
+                        {whatsappLink(p.phone) && (
+                          <a href={whatsappLink(p.phone, messageFor(p))!} target="_blank" rel="noopener noreferrer" aria-label={`إرسال بيانات ${p.name} على واتساب`} className="inline-flex rounded-lg bg-[#1fae5b] p-2 text-white">
+                            <Icon name="chat" size={18} />
+                          </a>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -1050,16 +1058,18 @@ export function PinResults({ items, onClose }: { items: PinItem[] | null; onClos
             <Button icon="copy" onClick={() => copyText(one ? msg : text)}>
               نسخ
             </Button>
-            {one ? (
+            {one ? waLink ? (
               <a
-                href={whatsappLink(null, msg) ?? `https://wa.me/?text=${encodeURIComponent(msg)}`}
+                href={waLink}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1fae5b] font-semibold text-white"
               >
                 <Icon name="share" size={18} />
                 إرسال على واتساب
               </a>
+            ) : (
+              <p className="col-span-2 rounded-xl border border-[var(--line-2)] px-3 py-2 text-sm text-mist">رقم واتساب الطالب غير موجود أو غير صالح. انسخ البيانات، أو احفظ رقمه الصحيح أولاً.</p>
             ) : (
               <Button
                 icon="download"
@@ -1075,6 +1085,7 @@ export function PinResults({ items, onClose }: { items: PinItem[] | null; onClos
               </Button>
             )}
           </div>
+          {waLink && <p className="text-center text-xs text-fog">بيفتح محادثة الطالب على رقمه المسجّل. راجع البيانات واضغط إرسال بنفسك.</p>}
         </div>
       </Sheet>
       {printing && <PrintCards items={items} onDone={() => setPrinting(false)} />}

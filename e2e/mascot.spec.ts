@@ -125,7 +125,8 @@ test("clicking the mascot opens the guide menu; it answers questions and takes y
   await menu.getByRole("tab", { name: "اتكلم معايا" }).click();
   await menu.getByLabel("اسأل بقلظ أي حاجة…").fill("When is the next workshop?");
   await menu.getByRole("button", { name: "ابعت", exact: true }).click();
-  await expect(menu).toContainText("ورش تقنية (أكتوبر – نوفمبر 2026)", { timeout: 10_000 });
+  // The season plan changes as time passes; verify the actual event guidance instead of an expired date.
+  await expect(menu).toContainText("والمواعيد الدقيقة والحجز بتنزل في صفحة الإيفنتات أول بأول", { timeout: 10_000 });
   // He remembers what you talked about: a follow-up chip, then the link to the page.
   await expect(menu.getByRole("button", { name: "أحجز في إيفنت إزاي؟" })).toBeVisible({ timeout: 10_000 });
   await menu.getByRole("button", { name: "الإيفنتات الجاية" }).click();

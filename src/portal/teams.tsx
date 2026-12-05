@@ -135,6 +135,39 @@ function AskToJoin({ team, onClose, onSent }: { team: OpenTeam; onClose: () => v
   );
 }
 
+type EmbeddedInvite = { recipient: string; sender: string; sender_name: string; form_title: string; decision: "pending" | "accepted" | "declined" };
+
+function EmbeddedInvitations() {
+  const { data, error, loading, reload } = useAsync(() => studentRpc<EmbeddedInvite[]>("student_embedded_invites"), []);
+  const [busy, setBusy] = useState<string | null>(null);
+  const reply = async (i: EmbeddedInvite, accept: boolean) => {
+    setBusy(i.sender);
+    try {
+      const r = await studentRpc<{ ok: boolean }>("student_embedded_invite_reply", { p_recipient: i.recipient, p_sender: i.sender, p_accept: accept });
+      if (!r.ok) return fail();
+      toast(accept ? "تم قبول دعوة التيم" : "تم رفض دعوة التيم");
+      reload();
+    } catch { fail(); } finally { setBusy(null); }
+  };
+  return (
+    <Card className="grid gap-2" data-testid="embedded-invites">
+      <p className="font-semibold text-chalk">دعوات تيمات التدريب</p>
+      {error ? <ErrorBox error={error} retry={reload} /> : loading && !data ? <Loading /> : !data?.length ? <p className="text-sm text-fog">مفيش دعوات تيمات جديدة.</p> : data.map(i => (
+        <div key={i.recipient + i.sender} className="grid gap-2 rounded-xl border border-[var(--line)] p-3">
+          <p className="font-semibold text-chalk">{i.sender_name}</p>
+          <p className="text-sm text-fog">{i.form_title}</p>
+          {i.decision === "pending" ? (
+            <div className="flex gap-2">
+              <Button variant="primary" disabled={busy !== null} onClick={() => void reply(i, true)}>قبول الدعوة</Button>
+              <Button disabled={busy !== null} onClick={() => void reply(i, false)}>رفض الدعوة</Button>
+            </div>
+          ) : <Badge tone={i.decision === "accepted" ? "ok" : "danger"}>{i.decision === "accepted" ? "تم قبول دعوة التيم" : "تم رفض دعوة التيم"}</Badge>}
+        </div>
+      ))}
+    </Card>
+  );
+}
+
 export function StudentTeams() {
   const { data, error, loading, reload } = useAsync(() => studentRpc<Data>("student_teams"), []);
   const [editing, setEditing] = useState<MyTeam | "new" | null>(null);
@@ -157,6 +190,7 @@ export function StudentTeams() {
   return (
     <>
       <TopBar title="الفرق والمشاريع" sub="لاقي فريق لمشروعك أو انضم لفريق" back="/me/projects" actions={<Button icon="plus" onClick={() => setEditing("new")}>فريق جديد</Button>} />
+      <EmbeddedInvitations />
       {error ? (
         <ErrorBox error={error} retry={reload} />
       ) : loading && !data ? (
