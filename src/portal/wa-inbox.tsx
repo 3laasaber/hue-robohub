@@ -15,7 +15,7 @@ type Item = { dir: "in" | "out"; id: number; kind: string; body: string | null; 
 type Thread = { phone: string; last_in: string | null; items: Item[] };
 type Setup = { url: string; token: string; connecting: boolean; connected_at: string | null; error: string | null; last_hit_at: string | null; received: number };
 
-const KIND: Record<string, string> = { image: "📷 صورة", audio: "🎤 رسالة صوتية", voice: "🎤 رسالة صوتية", video: "🎬 فيديو", document: "📄 ملف", sticker: "ستيكر", location: "📍 مكان", contacts: "👤 جهة اتصال", reaction: "تفاعل", button: "ضغط زرار", interactive: "اختار من القايمة", unsupported: "رسالة مش مدعومة" };
+const KIND: Record<string, string> = { image: "📷 صورة", audio: "🎤 رسالة صوتية", voice: "🎤 رسالة صوتية", ptt: "🎤 رسالة صوتية", video: "🎬 فيديو", document: "📄 ملف", sticker: "ستيكر", location: "📍 مكان", contacts: "👤 جهة اتصال", reaction: "تفاعل", button: "ضغط زرار", interactive: "اختار من القايمة", unsupported: "رسالة مش مدعومة" };
 const preview = (kind: string, body: string | null) => body || KIND[kind] || "رسالة";
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -121,7 +121,7 @@ function ThreadView({ me, phone }: { me: StaffRow; phone: string }) {
                   <p className="whitespace-pre-line break-words text-sm text-chalk" dir="auto">
                     {m.dir === "in" ? preview(m.kind, m.body) : m.body || "—"}
                   </p>
-                  {m.dir === "in" && m.media && <p className="mt-1 text-[11px] text-fog">افتحها من واتساب على موبايل الفريق</p>}
+                  {m.dir === "in" && m.media && (["audio", "voice", "ptt"].includes(m.kind) ? <VoiceNote key={m.id} id={m.id} /> : <p className="mt-1 text-[11px] text-fog">افتحها من واتساب على موبايل الفريق</p>)}
                   {m.error && (
                     <p className="mt-1 text-[11px] text-danger" dir="auto">
                       {m.error}
@@ -160,6 +160,57 @@ function ThreadView({ me, phone }: { me: StaffRow; phone: string }) {
         </>
       )}
     </>
+  );
+}
+
+
+/** Load on demand using the inbox permission; no public media URL. */
+function VoiceNote({ id }: { id: number }) {
+  const [file, setFile] = useState<{ url: string; extension: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const alive = useRef(true);
+  const objectUrl = useRef<string | null>(null);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+      objectUrl.current = null;
+    };
+  }, []);
+  async function load() {
+    setBusy(true);
+    setError("");
+    try {
+      const data = await rpc<{ mime: string; base64: string }>("staff_wa_audio", { p_id: id });
+      const raw = atob(data.base64);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      if (!alive.current) return;
+      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+      const url = URL.createObjectURL(new Blob([bytes], { type: data.mime }));
+      objectUrl.current = url;
+      const ext: Record<string, string> = { "audio/ogg": "ogg", "audio/opus": "opus", "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/aac": "aac", "audio/amr": "amr", "audio/wav": "wav", "audio/webm": "webm" };
+      setFile({ url, extension: ext[data.mime] || "ogg" });
+    } catch {
+      if (alive.current) setError("مش قادرين نحمّل التسجيل من واتساب. ممكن يكون الربط أو صلاحية الملف انتهت.");
+    } finally {
+      if (alive.current) setBusy(false);
+    }
+  }
+  return (
+    <div className="mt-2 grid min-w-0 gap-2" data-testid="wa-voice-note">
+      {file ? (
+        <>
+          <audio controls preload="metadata" src={file.url} className="w-full max-w-[280px]" onError={() => setError("المتصفح مش قادر يشغّل الصيغة دي؛ جرب تحميل التسجيل.")} />
+          <a className="text-xs font-semibold text-chalk underline" href={file.url} download={`voice-${id}.${file.extension}`}>تحميل التسجيل</a>
+        </>
+      ) : (
+        <Button size="sm" loading={busy} disabled={busy} onClick={() => void load()}>{error ? "حاول تاني" : "تشغيل الفويس"}</Button>
+      )}
+      {error && <p className="text-xs text-danger" role="alert">{error}</p>}
+    </div>
   );
 }
 
