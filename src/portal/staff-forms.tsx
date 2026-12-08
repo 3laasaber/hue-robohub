@@ -20,6 +20,7 @@ import { SendQrButton } from "./wa-qr-send";
 import { nameToEnglish } from "@/lib/translit";
 import { FormPdfSheet } from "./form-pdf";
 import { TripLetterSheet, type TripSet } from "./trip-letter";
+import { isIdQuestion } from "@/lib/id-question";
 import { cairoDay } from "@/components/letters/absence-request";
 import { TEAM_TAG, isTeamTag, makeTeams, teamName } from "@/lib/teams";
 import { makeEmbeddedTeams, type EmbeddedPerson } from "@/lib/embedded-teams";
@@ -1556,8 +1557,7 @@ export function FormResponses({ id, me, openTrip }: { id: string; me?: StaffRow;
   // Their university ID and the days they came (for the absence request's lists).
   const idQ = form.fields.find(
     (fl) =>
-      ["text", "number", "member"].includes(fl.type) &&
-      (/(الرقم الجامعي|رقم جامعي|الكود الجامعي|كود الطالب|university\s*id|student\s*id|^\s*id\s*$)/i.test(fl.label_ar) || /(university\s*id|student\s*id|^\s*id\s*$)/i.test(fl.label_en ?? "")),
+      ["text", "number", "member"].includes(fl.type) && isIdQuestion(fl.label_ar, fl.label_en),
   );
   const tripPerson = (r: Response) => ({
     id: r.id,

@@ -126,7 +126,8 @@ export default async function SiteLayout({ children, params }: { children: React
         <script dangerouslySetInnerHTML={{ __html: JS_GATE }} />
         {/* The visitor's theme, main color and icon style, before anything is drawn. */}
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT }} />
-        <JsonLd data={[org, website]} />
+        {/* One object with a graph, not a bare array: in-app browsers (Facebook, Instagram) read data["@context"] and crash on an array. */}
+        <JsonLd data={{ "@context": "https://schema.org", "@graph": [org, website] }} />
       </head>
       <body>
         <a href="#main" className="skip-link">

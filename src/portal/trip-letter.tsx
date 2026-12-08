@@ -385,7 +385,8 @@ export function TripLetterSheet({ me, letterKey, slug, defaults, sets, extraLabe
   return (
     <Sheet open onClose={onClose} title="ملف الفعالية" wide>
       <div className="grid gap-4" data-testid="trip-letter-sheet">
-        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist">
+        {/* Wrapped, not scrolled: on a phone the later tabs (the absence request) were off screen. */}
+        <div className="flex flex-wrap gap-1.5" role="tablist">
           {TABS.map(([k, label]) => (
             <Chip key={k} active={tab === k} onClick={() => setTab(k)}>
               {label}
