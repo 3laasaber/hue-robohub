@@ -9671,6 +9671,8 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
     fields: [
       { id: "n", type: "name", label_ar: "الاسم بالكامل", required: true },
       { id: "p", type: "phone", label_ar: "رقم الموبايل", required: true },
+      // Worded the way real forms word it (not «الرقم الجامعي»): still the ID on the absence lists.
+      { id: "sid", type: "text", label_ar: "ال ID ", required: false },
     ],
   };
   // Five accepted (four paid), and one refused who was on a bus before.
@@ -9678,7 +9680,7 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
     id: `r${i}`,
     form_id: "f1",
     ref: `F-0000000${i}`,
-    answers: { n: `طالب ${i + 1}`, p: `+20101000000${i}` },
+    answers: { n: `طالب ${i + 1}`, p: `+20101000000${i}`, sid: `2026990${i}` },
     name: `طالب ${i + 1}`,
     phone: `+20101000000${i}`,
     email: null,
@@ -9842,6 +9844,7 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
     "وكيل كلية الذكاء الاصطناعي والمعلومات",
     "عدد (1) من الطلاب",
     "طالب 1",
+    "20269900",
     "05/11/2026",
     "10:00 صباحًا",
     "2:30 ظهرًا",
@@ -9879,7 +9882,7 @@ test("event file: split into buses with a list per bus, the lecture excuse lette
   await expect(page.getByTestId("absence-lists")).toContainText("06/11: 0");
 
   await sheet.locator("button", { hasText: "تيم التنظيم" }).click();
-  await expect(page.getByTestId("absence-team")).toHaveValue("طالب 2");
+  await expect(page.getByTestId("absence-team")).toHaveValue("طالب 2 - 20269901");
   // The team's own period, picked by hand.
   await page.getByTestId("absence-from-0").fill("2026-11-10");
   await page.getByTestId("absence-team").fill("منظم أول - 2021001\nمنظم تاني\nمنظم تالت");
