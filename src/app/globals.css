@@ -1337,3 +1337,171 @@ html[data-motion="reduced"] *::after {
   .bx-medal-sweep, .bx-medal-pop, .bx-confetti { animation: none; }
   .bx-confetti { display: none; }
 }
+
+/* ─── Day / night switch: a window onto a pixel world with a glass ball (src/components/site/theme-globe) ─── */
+.globe {
+  --w: 68px;
+  --h: 32px;
+  --b: 3px; /* the frame */
+  --i: calc((var(--h) - 2 * var(--b)) * 0.075); /* gap round the ball */
+  --d: calc(var(--h) - 2 * var(--b) - 2 * var(--i));
+  --travel: calc(var(--w) - 2 * var(--b) - 2 * var(--i) - var(--d));
+  /* Before the script runs: where the ball sits comes from the theme the boot script applied. */
+  --globe-p: 1;
+  --globe-n: 1;
+  --globe-v: var(--globe-p);
+  --globe-sheen: 0.07;
+  --globe-shade: 0 0 0;
+  position: relative;
+  flex: none;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  /* A soft, matte frame in the page's own colour. */
+  background-color: var(--color-deep);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / var(--globe-sheen)), rgb(255 255 255 / 0) 50%, rgb(var(--globe-shade) / 0.07));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(var(--globe-sheen) * 1.4)),
+    inset 0 -1px 1px rgb(var(--globe-shade) / 0.12),
+    0 10px 20px -10px rgb(var(--globe-shade) / 0.5),
+    0 2px 4px -1px rgb(var(--globe-shade) / 0.22);
+  transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s ease, background-color 0.5s ease;
+}
+@media (min-width: 640px) {
+  .globe { --w: 80px; --h: 37px; --b: 3.5px; }
+}
+@media (min-width: 1024px) {
+  .globe { --w: 100px; --h: 46px; --b: 4px; }
+}
+html[data-tone="light"] .globe { --globe-p: 0; --globe-n: 0; --globe-sheen: 0.6; --globe-shade: 40 46 90; }
+[dir="rtl"] .globe { --globe-v: calc(1 - var(--globe-p)); }
+.globe:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(var(--globe-sheen) * 1.4)),
+    inset 0 -1px 1px rgb(var(--globe-shade) / 0.12),
+    0 14px 24px -10px rgb(var(--globe-shade) / 0.55),
+    0 3px 6px -1px rgb(var(--globe-shade) / 0.25),
+    0 0 0 3px color-mix(in srgb, var(--color-volt) 16%, transparent);
+}
+.globe:active { transform: translateY(0); }
+.globe:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 3px; }
+
+.globe-well {
+  position: absolute;
+  inset: var(--b);
+  overflow: hidden;
+  border-radius: 999px;
+  isolation: isolate;
+  /* The sky until the scene is drawn. */
+  background: linear-gradient(180deg, #07081a 0%, #2b203a 45%, #4d3b4c 74%, #25222c 77%);
+}
+html[data-tone="light"] .globe-well { background: linear-gradient(180deg, #584a7d 0%, #d4a1c5 45%, #fbdbc2 74%, #b98f63 77%); }
+.globe-scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+/* The window is sunk into the frame: its edge throws a shadow onto the world inside. */
+.globe-well::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 2px 4px rgb(10 6 24 / 0.5),
+    inset 0 0 0 1px rgb(10 6 24 / 0.22),
+    inset 0 -1px 1px rgb(255 255 255 / 0.18);
+}
+/* The ball's shadow on the ground. */
+.globe-floor {
+  position: absolute;
+  z-index: 1;
+  left: var(--i);
+  bottom: -14%;
+  width: var(--d);
+  height: 38%;
+  transform: translate3d(calc(var(--globe-v) * var(--travel)), 0, 0);
+  background: radial-gradient(closest-side, rgb(30 14 40 / calc(0.3 + var(--globe-n) * 0.15)), transparent);
+  pointer-events: none;
+}
+
+.globe-knob {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--b) + var(--i));
+  top: calc(var(--b) + var(--i));
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  transform: translate3d(calc(var(--globe-v) * var(--travel)), 0, 0) scale(var(--globe-sx, 1), var(--globe-sy, 1));
+  will-change: transform;
+  pointer-events: none;
+  /* Until the lens is drawn: clear glass. */
+  background: radial-gradient(circle at 45% 40%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06) 70%, rgb(255 255 255 / 0.3));
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+}
+.globe[data-ready] .globe-knob { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.globe-lens { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+/* Clear glass: the edge bends the light (a darker band, then a bright fresnel line), a faint milky
+   tint low in the ball by day, and the shadow the ball casts. */
+.globe-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgb(255 255 255 / calc(0.07 - var(--globe-n) * 0.05)) 0%, transparent 62%, rgb(60 30 80 / 0.1) 82%, rgb(40 20 60 / 0.26) 95%, rgb(255 255 255 / 0.4) 100%),
+    radial-gradient(ellipse 80% 42% at 50% 100%, rgb(255 236 244 / calc(0.3 - var(--globe-n) * 0.24)), transparent 72%);
+  box-shadow:
+    inset 0 0 0 0.75px rgb(255 255 255 / calc(0.5 + var(--globe-n) * 0.2)),
+    0 3px 7px rgb(20 10 40 / 0.32),
+    0 1px 2px rgb(20 10 40 / 0.25);
+}
+/* Reflected window light: a long bright arc on the upper left, a faint one low on the right. */
+.globe-rim {
+  --t: max(1px, calc(var(--d) * 0.045));
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 0deg 100deg,
+    rgb(255 255 255 / 0.32) 122deg,
+    rgb(255 255 255 / 0.38) 135deg,
+    transparent 158deg 228deg,
+    rgb(255 255 255 / 0.55) 250deg,
+    rgb(255 255 255 / 0.95) 290deg,
+    rgb(255 255 255 / 0.7) 325deg,
+    transparent 348deg
+  );
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - var(--t) - 0.5px), #000 calc(100% - var(--t)), #000 calc(100% - 0.5px), transparent 100%);
+  mask: radial-gradient(closest-side, transparent calc(100% - var(--t) - 0.5px), #000 calc(100% - var(--t)), #000 calc(100% - 0.5px), transparent 100%);
+  opacity: calc(0.8 + var(--globe-n) * 0.2);
+}
+/* A small sharp highlight that leans toward the sun or the moon. */
+.globe-spec {
+  position: absolute;
+  right: 21%;
+  top: 17%;
+  width: 10%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95) 40%, rgb(255 255 255 / 0) 72%);
+  transform: translate(var(--globe-hx, 0px), var(--globe-hy, 0px));
+}
+html:not([data-tone="light"]) .globe-spec { background: radial-gradient(circle, rgb(205 220 255 / 0.95) 40%, rgb(205 220 255 / 0) 72%); }
+/* The page's colours cross-fade when the switch flips (src/components/site/theme-globe). */
+html.globe-fading,
+html.globe-fading body,
+html.globe-fading :is(header, main, footer, section, nav, article, aside, div, a, p, span, h1, h2, h3, li, button):not(.globe, .globe *) {
+  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, fill 0.5s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe, .globe:hover { transition: none; transform: none; }
+}

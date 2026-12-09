@@ -14,6 +14,7 @@ import {
   DEFAULT_APPEARANCE,
   ICON_STYLES,
   parseAppearance,
+  saveAppearance,
   THEME_SWATCH,
   TEXT_SIZES,
   THEMES,
@@ -23,15 +24,6 @@ import { cn } from "@/lib/cn";
 import { ui, useUi } from "./ui-state";
 
 const PREVIEW_ICONS: IconName[] = ["robotics", "trophy", "calendar", "users", "search"];
-
-function save(a: Appearance) {
-  try {
-    if (JSON.stringify(a) === JSON.stringify(DEFAULT_APPEARANCE)) localStorage.removeItem(APPEARANCE_KEY);
-    else localStorage.setItem(APPEARANCE_KEY, JSON.stringify(a));
-  } catch {
-    /* private mode: it still applies for this visit */
-  }
-}
 
 export function AppearanceDialog({ t }: { t: Dictionary["appearance"] & { close: string } }) {
   const { appearance: open } = useUi();
@@ -63,7 +55,7 @@ export function AppearanceDialog({ t }: { t: Dictionary["appearance"] & { close:
     const next = { ...a, ...patch };
     setA(next);
     applyAppearance(next);
-    save(next);
+    saveAppearance(next);
   };
 
   return (
