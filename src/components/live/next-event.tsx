@@ -73,8 +73,10 @@ export function NextEvent({ locale, eventsHref }: { locale: string; eventsHref: 
 
   useEffect(() => {
     if (!e) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
+    const tick = () => { if (!document.hidden) setNow(Date.now()); };
+    const id = setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); };
   }, [e]);
 
   if (!e?.starts_at) return null;
