@@ -51,7 +51,9 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
   const [wireColor, setWireColor] = useState(DEFAULT_WIRE);
   const [side, setSide] = useState<Side>(layout === "code" ? "code" : "code");
   const [bottom, setBottom] = useState<Bottom>("serial");
-  const [bottomOpen, setBottomOpen] = useState(true);
+  const [bottomOpen, setBottomOpen] = useState(layout === "code");
+  const [advanced, setAdvanced] = useState(layout === "code");
+  const [sideOpen, setSideOpen] = useState(false);
   const [mobile, setMobile] = useState<MobileTab>(layout === "code" ? "code" : "circuit");
   const [file, setFile] = useState("sketch.ino");
   const [build, setBuild] = useState<(BuildResult & { key: string }) | null>(null);
@@ -134,7 +136,7 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
       if (!r.ok) {
         setBottom("diagnostics");
         setBottomOpen(true);
-        if (layout === "circuit") setSide("code");
+        if (layout === "circuit") { setSide("code"); setSideOpen(true); }
       }
       return r;
     } catch (e) {
@@ -266,6 +268,7 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
   const gotoDiag = (f: string, line: number) => {
     if (doc.files.some((x) => x.name === f)) setFile(f);
     setSide("code");
+    setSideOpen(true);
     setMobile("code");
     setTimeout(() => gotoLine(codeBox.current, line), 50);
   };
@@ -338,6 +341,7 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
     inspect: (pid) => {
       store.select({ parts: [pid], wires: [] });
       setSide("inspector");
+      setSideOpen(true);
       // Phones have no side panel next to the canvas: show the inspector over it.
       if (layout === "circuit" && window.matchMedia("(max-width: 1023px)").matches) setInspectSheet(true);
     },
@@ -392,13 +396,13 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
       />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-2">
         <div className="pointer-events-auto flex gap-1 rounded-xl bg-deep/90 p-1 ring-1 ring-rim backdrop-blur">
-          <div className="flex rounded-lg bg-abyss p-0.5 ring-1 ring-rim" role="radiogroup" aria-label="2D / 3D">
+          {(advanced || view3d) && <div className="flex rounded-lg bg-abyss p-0.5 ring-1 ring-rim" role="radiogroup" aria-label="2D / 3D">
             {([false, true] as const).map((v) => (
               <button key={String(v)} type="button" role="radio" aria-checked={view3d === v} onClick={() => setView3d(v)} data-testid={v ? "view-3d" : "view-2d"} className={cn("rounded-md px-2.5 py-1 font-mono text-xs font-semibold", view3d === v ? "bg-volt text-white" : "text-mist hover:text-frost")}>
                 {v ? "3D" : "2D"}
               </button>
             ))}
-          </div>
+          </div>}
           {!view3d && (
             <>
               <IconButton icon="zoomIn" label={t("zoomIn")} onClick={() => zoom(1.25)} />
@@ -582,9 +586,9 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
         </div>
       )}
       <div className="flex items-center gap-1">
-        <Button size="sm" icon="code" onClick={() => void doCompile()} disabled={compiling || !hasBoard} data-testid="compile">
+        {(advanced || sideOpen || layout === "code") && <Button size="sm" icon="code" onClick={() => void doCompile()} disabled={compiling || !hasBoard} data-testid="compile">
           {compiling ? t("compiling") : t("compile")}
-        </Button>
+        </Button>}
         {sim.status === "idle" ? (
           <Button size="sm" variant="primary" icon="play" onClick={() => void startSim()} disabled={compiling} data-testid="sim-start">
             {t("startSim")}
@@ -602,6 +606,10 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
         )}
         <IconButton icon={sim.sound ? "volume" : "mute"} label={t("sound")} active={sim.sound} onClick={() => sim.setSound(!sim.sound)} />
       </div>
+      {layout === "circuit" && <>
+        <Button size="sm" icon="code" onClick={() => { setSide("code"); setSideOpen(side !== "code" || !sideOpen); setMobile("code"); }}>{t("code")}</Button>
+        <Button size="sm" onClick={() => { setAdvanced(!advanced); if (advanced) setBottomOpen(false); }}>{advanced ? l({ en: "Simple view", ar: "واجهة بسيطة" }) : l({ en: "More tools", ar: "أدوات إضافية" })}</Button>
+      </>}
       <div className="flex items-center gap-1">
         {!readOnly && !p.local && <IconButton icon="history" label={t("versions")} onClick={() => setDialog("versions")} />}
         <IconButton icon="download" label={t("exportFile")} onClick={() => setDialog("export")} />
@@ -637,17 +645,18 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
           <Icon name="lock" size={14} /> {t("readOnly")} · {p.owner ? `${t("by")} ${p.owner}` : ""}
         </div>
       )}
+      {layout === "circuit" && !readOnly && !advanced && <div className="border-b border-rim bg-panel px-3 py-2 text-xs text-mist">{placing ? l({ en: "Click the workspace to place the component.", ar: "اضغط في مساحة العمل عشان تحط القطعة." }) : l({ en: "1. Drag a component  →  2. Click two pins to connect  →  3. Start simulation", ar: "١. اختار قطعة واسحبها  ←  ٢. اضغط على طرفين للتوصيل  ←  ٣. شغّل المحاكاة" })}</div>}
       {/* Mobile tabs */}
       <div className="flex gap-1 border-b border-[var(--line)] px-2 py-1 lg:hidden">
         {(["circuit", "code", "serial", ...(readOnly ? [] : ["parts"])] as MobileTab[]).map((k) => (
-          <button key={k} type="button" onClick={() => setMobile(k)} className={cn("flex-1 rounded-md py-1.5 text-xs", mobile === k ? "bg-panel-2 text-frost" : "text-fog")}>
+          <button key={k} type="button" onClick={() => { setMobile(k); if (k === "code") { setSide("code"); setSideOpen(true); } if (k === "serial") { setBottom("serial"); setBottomOpen(true); } }} className={cn("flex-1 rounded-md py-1.5 text-xs", mobile === k ? "bg-panel-2 text-frost" : "text-fog")}>
             {k === "circuit" ? t("navCircuits") : k === "code" ? t("code") : k === "serial" ? t("serial") : t("parts")}
           </button>
         ))}
       </div>
       <div className="flex min-h-0 flex-1">
         {layout === "circuit" && !readOnly && (
-          <aside className={cn("w-60 shrink-0 border-e border-[var(--line)] bg-deep", mobile === "parts" ? "max-lg:flex-1" : "max-lg:hidden")}>
+          <aside className={cn("order-last w-64 shrink-0 border-s border-[var(--line)] bg-deep xl:w-72", mobile === "parts" ? "max-lg:flex-1" : "max-lg:hidden")}>
             <Library
               disabled={running}
               onPick={(type) => {
@@ -660,16 +669,17 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
         {layout === "code" && <section className={cn("flex min-h-0 min-w-0 flex-1 flex-col border-e border-[var(--line)] bg-[#060f27]", mobile === "code" ? "" : "max-lg:hidden")}>{codePanel}</section>}
         <main className={cn("flex min-h-0 min-w-0 flex-col", layout === "code" ? "w-[44%] max-lg:w-auto max-lg:flex-1" : "flex-1", mobile === "circuit" || mobile === "serial" ? "" : "max-lg:hidden")}>
           <div className={cn("flex min-h-0 flex-1 flex-col", mobile === "serial" && "max-lg:hidden")}>{canvas}</div>
-          <div className={cn(mobile !== "serial" && "max-lg:hidden", mobile === "serial" && "max-lg:flex-1")}>{bottomPanel}</div>
+          <div className={cn(!advanced && !bottomOpen && "lg:hidden", mobile !== "serial" && "max-lg:hidden", mobile === "serial" && "max-lg:flex-1")}>{bottomPanel}</div>
         </main>
-        {layout === "circuit" && (
-          <aside className={cn("flex w-[26rem] shrink-0 flex-col border-s border-[var(--line)] bg-deep", mobile === "code" ? "max-lg:flex-1" : "max-lg:hidden")}>
+        {layout === "circuit" && (sideOpen || advanced) && (
+          <aside className={cn("flex w-[22rem] shrink-0 flex-col border-s border-[var(--line)] bg-deep xl:w-[26rem]", mobile === "code" ? "max-lg:flex-1" : "max-lg:hidden")}>
             <div className="flex gap-1 border-b border-[var(--line)] p-1.5 max-lg:hidden">
               {(["code", "inspector"] as const).map((k) => (
                 <button key={k} type="button" onClick={() => setSide(k)} className={cn("flex-1 rounded-md py-1.5 text-sm", side === k ? "bg-panel-2 text-frost" : "text-fog hover:text-frost")} data-testid={`side-${k}`}>
                   {t(k === "code" ? "code" : "inspector")}
                 </button>
               ))}
+              {!advanced && <IconButton icon="x" label={l({ en: "Close panel", ar: "إغلاق اللوحة" })} onClick={() => { setSideOpen(false); setMobile("circuit"); }} />}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">{side === "code" || mobile === "code" ? codePanel : <Inspector store={store} readings={sim.frame?.parts} running={running} live={sim.live} onLive={sim.setLive} readOnly={readOnly} />}</div>
           </aside>
