@@ -84,7 +84,7 @@ export function ComponentsPage() {
           </section>
         );
       })}
-      {selected && <Modal title={l(selected.name)} onClose={() => setSelected(null)}>
+      {selected && <Modal open title={l(selected.name)} onClose={() => setSelected(null)}>
         <PartSheet type={selected.type} mode={mode} />
       </Modal>}
     </div>
