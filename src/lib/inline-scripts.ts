@@ -9,7 +9,7 @@ import { BASE_PATH } from "@/lib/deploy";
  * Clickjacking guard for the static site (GitHub Pages can't send frame-ancestors / X-Frame-Options):
  * framed by another site, the page hides itself and tries to take over the top window.
  */
-export const FRAME_GUARD = `(function(){try{if(window.top!==window.self&&window.top.location.hostname!==location.hostname)throw 0}catch(e){document.documentElement.style.display="none";try{window.top.location=location.href}catch(_){}}})();`;
+export const FRAME_GUARD = `(function(){var blocked=false;try{blocked=window.top!==window.self&&window.top.location.origin!==location.origin}catch(e){blocked=true}if(!blocked)return;try{var sheet=new CSSStyleSheet();sheet.replaceSync("html{display:none!important}");document.adoptedStyleSheets=document.adoptedStyleSheets.concat(sheet)}catch(e){var style=document.createElement("style");style.textContent="html{display:none!important}";document.head.appendChild(style)}try{window.top.location=location.href}catch(e){}})();`;
 
 /**
  * Plain-http visits to buildxhue.com move to https (the browser then shows the site as secure). It
