@@ -138,26 +138,52 @@ export function PartSheet({ type, mode }: { type: string; mode: "pinout" | "docs
 export function Library({ onPick, disabled }: { onPick: (type: string) => void; disabled: boolean }) {
   const { l, t } = useLang();
   const [q, setQ] = useState("");
-  const shots = useSnapshots();
+  const [category, setCategory] = useState("all");
+  const [supported, setSupported] = useState(false);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return s ? PARTS.filter((p) => `${p.name.en} ${p.name.ar} ${p.keywords ?? ""}`.toLowerCase().includes(s)) : PARTS;
-  }, [q]);
+    return PARTS.filter((p) =>
+      (category === "all" || p.category === category) &&
+      (!supported || p.support === "sim") &&
+      (!s || `${p.type} ${p.name.en} ${p.name.ar} ${p.keywords ?? ""}`.toLowerCase().includes(s))
+    );
+  }, [q, category, supported]);
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="p-3">
-        <Input placeholder={t("search")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("search")} />
+      <div className="grid gap-2 border-b border-rim p-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-frost">{l({ en: "Components", ar: "المكونات" })}</h2>
+          <span className="font-mono text-xs text-fog" aria-live="polite">{list.length}/{PARTS.length}</span>
+        </div>
+        <Input placeholder={l({ en: "Search parts…", ar: "ابحث عن قطعة…" })} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("search")} />
+        <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label={l({ en: "Component category", ar: "فئة المكونات" })}>
+          <option value="all">{l({ en: "All categories", ar: "كل الفئات" })}</option>
+          {CATEGORIES.map((c) => <option key={c.key} value={c.key}>{l(c.label)}</option>)}
+        </Select>
+        <label className="flex items-center gap-2 text-xs text-mist">
+          <input type="checkbox" checked={supported} onChange={(e) => setSupported(e.target.checked)} className="size-4 accent-cyan" />
+          {l({ en: "Fully simulated only", ar: "محاكاة كاملة فقط" })}
+        </label>
+        <p className="text-[11px] leading-relaxed text-fog">{l({ en: "Drag a part onto the canvas or click to place it.", ar: "اسحب القطعة إلى مساحة العمل أو اضغط عليها لإضافتها." })}</p>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3">
+        {!list.length && (
+          <div className="grid gap-2 rounded-xl border border-rim p-3 text-center text-sm text-fog">
+            {l({ en: "No matching components.", ar: "لا توجد مكونات مطابقة." })}
+            <button type="button" className="text-cyan hover:underline" onClick={() => { setQ(""); setCategory("all"); setSupported(false); }}>{l({ en: "Clear filters", ar: "مسح الفلاتر" })}</button>
+          </div>
+        )}
         {CATEGORIES.map((c) => {
           const items = list.filter((p) => p.category === c.key);
           if (!items.length) return null;
           return (
-            <section key={c.key} className="mb-3">
-              <h3 className="px-2 pb-1 text-[11px] font-semibold tracking-wide text-fog uppercase">{l(c.label)}</h3>
-              <ul className="grid gap-1">
+            <section key={c.key} className="mb-4">
+              <h3 className="mb-2 flex items-center justify-between px-1 text-[11px] font-semibold tracking-wide text-fog uppercase">
+                {l(c.label)} <span className="font-mono">{items.length}</span>
+              </h3>
+              <ul className="grid grid-cols-2 gap-1.5">
                 {items.map((p) => (
-                  <li key={p.type}>
+                  <li key={p.type} className="min-w-0">
                     <button
                       type="button"
                       draggable={!disabled}
@@ -168,11 +194,16 @@ export function Library({ onPick, disabled }: { onPick: (type: string) => void; 
                       }}
                       onClick={() => onPick(p.type)}
                       data-testid={`lib-${p.type}`}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-sm text-mist hover:bg-panel-2 hover:text-frost disabled:opacity-50"
+                      title={l(p.name)}
+                      className="group flex h-full min-h-32 w-full flex-col items-center gap-1.5 rounded-xl border border-rim bg-panel p-2 text-center text-xs text-mist transition-colors hover:border-cyan hover:bg-panel-2 hover:text-frost focus-visible:outline-2 focus-visible:outline-cyan disabled:opacity-50"
                     >
-                      <PartIcon def={p} shot={shots?.get(p.type)} className="size-12" />
-                      <span className="min-w-0 flex-1 truncate">{l(p.name)}</span>
-                      {p.support === "visual" && <Badge tone="warn">2D</Badge>}
+                      <div className="grid h-16 w-full place-items-center rounded-lg bg-deep px-1">
+                        <PartIcon def={p} className="h-14 w-full max-w-24" />
+                      </div>
+                      <span className="w-full break-words font-medium leading-tight">{l(p.name)}</span>
+                      <span className={cn("mt-auto text-[10px] leading-tight", p.support === "sim" ? "text-cyan" : p.support === "partial" ? "text-mist" : "text-warn")}>
+                        {t(p.support === "sim" ? "simulated" : p.support === "partial" ? "partial" : "visualOnly")}
+                      </span>
                     </button>
                   </li>
                 ))}
