@@ -98,7 +98,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     { value: tracks.length, label: t.stats.tracks },
     { value: teams.length, label: t.stats.teams },
     // Only counts read from the data (no fixed numbers); a zero isn't shown.
-    ...(members > 0 ? [{ value: members, label: t.stats.members }] : []),
+    ...(members > 0 ? [{ value: members, label: locale === "ar" ? "حساب طالب نشط" : "Active student accounts" }] : []),
     ...(events > 0 ? [{ value: events, label: t.stats.events }] : []),
     ...(projects > 0 ? [{ value: projects, label: t.stats.activeProjects }] : []),
   ].slice(0, 4);
