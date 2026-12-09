@@ -1409,7 +1409,8 @@ test("sponsors: the numbers, and a media kit PDF made from them", async ({ page 
     },
   });
   await page.goto("/ar/sponsors/");
-  await expect(page.getByTestId("live-impact")).toContainText("عضو في المجتمع");
+  await expect(page.getByTestId("live-impact")).toContainText("حساب طالب نشط");
+  await expect(page.getByTestId("live-impact")).toContainText("ولا تمثل بالضرورة إجمالي المشاركين أو أعضاء المجتمع");
   const [file] = await Promise.all([
     page.waitForEvent("download"),
     page.getByTestId("media-kit").first().click(),
