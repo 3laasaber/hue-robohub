@@ -5,6 +5,7 @@
  * Each page still has its build-time copy, so a change the team publishes shows up within the TTL.
  */
 import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-public";
+import { timeoutSignal } from "./timeout";
 
 const TTL = 3 * 60_000;
 const PREFIX = "bx_pc:";
@@ -39,6 +40,7 @@ export function publicGet<T>(path: string, { rpc = false, ttl = TTL }: { rpc?: b
     method: rpc ? "POST" : "GET",
     headers: { apikey: SUPABASE_KEY, Accept: "application/json", ...(rpc ? { "Content-Type": "application/json" } : {}) },
     body: rpc ? "{}" : undefined,
+    signal: timeoutSignal(12_000),
   })
     .then(async (r) => {
       if (!r.ok) throw new Error(`public_${r.status}`);
