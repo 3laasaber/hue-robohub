@@ -86,7 +86,7 @@ type Flake = {
   r: number;
   tw: number;
   hue: number;
-  sink: number;
+  home: number; // the depth it drifts back to
 };
 
 export function ThemeGlobe({ label, className }: { label: string; className?: string }) {
@@ -146,26 +146,24 @@ export function ThemeGlobe({ label, className }: { label: string; className?: st
     };
     measure();
 
-    // Snow inside the ball (unit circle), resting at the bottom to begin with.
-    const PILE = 0.6; // top of the snow resting in the ball (unit radius)
-    const flakes: Flake[] = Array.from({ length: 34 }, (_, i) => {
-      const x = (((i * 0.618) % 1) - 0.5) * 1.3;
-      // Each flake comes to rest a little way into the pile, so the pile glitters instead of a bead line.
-      const sink = ((i * 0.53) % 1) * 0.3;
+    // Snow inside the ball (unit circle): each flake hovers at its own depth and drifts, and a jolt
+    // of the ball sends them all swirling before they settle back.
+    const flakes: Flake[] = Array.from({ length: 16 }, (_, i) => {
+      const home = -0.55 + ((i * 0.618) % 1) * 1.15;
       return {
-        x,
-        y: PILE + sink,
+        x: (((i * 0.382) % 1) - 0.5) * 1.3,
+        y: home,
         vx: 0,
         vy: 0,
-        r: 0.35 + ((i * 0.71) % 1) * 0.55,
+        r: 0.3 + ((i * 0.71) % 1) * 0.45,
         tw: (i * 1.7) % 6.28,
         hue: (i * 0.43) % 1,
-        sink,
+        home,
       };
     });
     const stir = (k: number) => {
       for (const f of flakes) {
-        f.vy -= (0.5 + Math.random() * 0.9) * k;
+        f.vy -= (0.3 + Math.random() * 0.7) * k;
         f.vx += (Math.random() - 0.5) * 1.1 * k;
       }
     };
@@ -174,20 +172,14 @@ export function ThemeGlobe({ label, className }: { label: string; className?: st
       // The ball's acceleration pushes the water (and the snow) the other way.
       const push = (-accel / Math.max(1, D)) * 0.018;
       for (const f of flakes) {
-        const curl = Math.sin(world * 0.7 + f.tw) * 0.05;
-        f.vx += (push + curl - f.y * 0.04) * dt * 6;
-        f.vy += (0.32 + f.x * 0.03) * dt; // slow sink
-        const drag = Math.exp(-1.9 * dt);
+        const curl = Math.sin(world * 0.6 + f.tw) * 0.05;
+        f.vx += (push + curl - f.x * 0.02) * dt * 6;
+        f.vy += (f.home - f.y) * 0.35 * dt + Math.cos(world * 0.5 + f.tw * 2) * 0.03 * dt;
+        const drag = Math.exp(-1.7 * dt);
         f.vx *= drag;
         f.vy *= drag;
         f.x += f.vx * dt;
         f.y += f.vy * dt;
-        // Settled snow is a floor.
-        if (f.y > PILE + f.sink) {
-          f.y = PILE + f.sink;
-          if (f.vy > 0) f.vy *= -0.15;
-          f.vx *= 0.7;
-        }
         const r = Math.hypot(f.x, f.y),
           lim = 0.84;
         if (r > lim) {
@@ -238,11 +230,12 @@ export function ThemeGlobe({ label, className }: { label: string; className?: st
       lctx.setTransform(1, 0, 0, 1, 0, 0);
       lctx.clearRect(0, 0, lc.width, lc.height);
       lctx.imageSmoothingEnabled = false;
+      // A clear bubble: a little magnification in the middle, squeezed toward the rim.
       const rings: [number, number][] = [
-        [1, 1.06],
-        [0.9, 1.18],
-        [0.76, 1.32],
-        [0.58, 1.44],
+        [1, 0.96],
+        [0.93, 1.06],
+        [0.8, 1.14],
+        [0.6, 1.2],
       ];
       for (const [f, m] of rings) {
         lctx.save();
@@ -253,58 +246,28 @@ export function ThemeGlobe({ label, className }: { label: string; className?: st
         lctx.drawImage(sc, kx - sw / 2, ky - sw / 2, sw, sw, 0, 0, R * 2, R * 2);
         lctx.restore();
       }
-      // The snow resting in the bottom of the ball.
-      {
-        const top = R + PILE * R;
-        const g = lctx.createLinearGradient(0, top - R * 0.06, 0, R * 2);
-        g.addColorStop(0, n < 0.5 ? "rgba(255,255,255,0.95)" : "rgba(214,220,255,0.92)");
-        g.addColorStop(0.35, n < 0.5 ? "rgba(236,242,255,0.9)" : "rgba(150,156,230,0.9)");
-        g.addColorStop(1, n < 0.5 ? "rgba(196,210,240,0.9)" : "rgba(80,80,160,0.9)");
-        lctx.save();
-        lctx.beginPath();
-        lctx.arc(R, R, R * 0.99, 0, Math.PI * 2);
-        lctx.clip();
-        lctx.beginPath();
-        // A gentle drift, higher on one side, rippling slowly.
-        lctx.moveTo(0, top + R * 0.05);
-        for (let i = 0; i <= 12; i++) {
-          const x = (i / 12) * R * 2;
-          lctx.lineTo(x, top + Math.sin(i * 0.9 + 0.6) * R * 0.025 + (i / 12 - 0.5) * R * 0.05);
-        }
-        lctx.lineTo(R * 2, R * 2);
-        lctx.lineTo(0, R * 2);
-        lctx.closePath();
-        lctx.fillStyle = g;
-        lctx.fill();
-        lctx.restore();
-      }
-      // Snow (with a little glitter by day, glowing flakes at night).
+      // Snow: soft white specks by day, faintly glowing at night.
       const accel = reduced || dt <= 0 ? 0 : ((v - prevV) / dt) * travel * (isRtl ? -1 : 1);
       if (!reduced && dt > 0) stepFlakes(dt, accel);
       for (const f of flakes) {
-        const tw = 0.6 + 0.4 * Math.sin(world * 3 + f.tw * 3);
+        const tw = 0.6 + 0.4 * Math.sin(world * 2.2 + f.tw * 3);
         const x = R + f.x * R,
           y = R + f.y * R,
           rr = f.r * dpr * (D / 40);
-        const day = 1 - n;
         const col =
-          day > 0.5
-            ? f.hue > 0.86
-              ? "255,214,140"
-              : f.hue > 0.74
-                ? "255,200,228"
-                : "255,255,255"
+          n < 0.5
+            ? f.hue > 0.7
+              ? "255,226,236"
+              : "255,255,255"
             : f.hue > 0.6
-              ? "196,226,255"
-              : "255,255,255";
-        const resting = f.y >= PILE + f.sink - 0.01 && Math.abs(f.vy) < 0.05;
-        if (resting && tw < 0.9 && n < 0.5) continue; // buried in the white pile by day; a few glint
-        lctx.fillStyle = `rgba(${col},${(0.7 + 0.3 * tw).toFixed(3)})`;
+              ? "206,196,255"
+              : "255,246,236";
+        lctx.fillStyle = `rgba(${col},${((0.55 + 0.35 * tw) * (0.75 + 0.25 * n)).toFixed(3)})`;
         lctx.beginPath();
         lctx.arc(x, y, rr, 0, Math.PI * 2);
         lctx.fill();
-        if (n > 0.4 || (tw > 0.97 && f.hue > 0.74)) {
-          lctx.globalAlpha = 0.35 * Math.max(n, tw > 0.97 ? 0.8 : 0);
+        if (n > 0.4) {
+          lctx.globalAlpha = 0.3 * n;
           lctx.drawImage(glowSprite(`rgb(${col})`), x - rr * 3.2, y - rr * 3.2, rr * 6.4, rr * 6.4);
           lctx.globalAlpha = 1;
         }
@@ -319,9 +282,8 @@ export function ThemeGlobe({ label, className }: { label: string; className?: st
       const len = Math.hypot(dx, dy) || 1;
       dx /= len;
       dy /= len;
-      setVar("--globe-hx", (dx * D * 0.12).toFixed(2) + "px");
+      setVar("--globe-hx", (dx * D * 0.07).toFixed(2) + "px");
       setVar("--globe-hy", (Math.min(0, dy) * D * 0.05).toFixed(2) + "px");
-      setVar("--globe-ha", (Math.atan2(dy, dx) * (180 / Math.PI) + 90).toFixed(1) + "deg");
       prevV = v;
     };
 
@@ -549,14 +511,12 @@ export function ThemeGlobe({ label, className }: { label: string; className?: st
       <span ref={well} className="globe-well" aria-hidden>
         <canvas ref={sceneCv} className="globe-scene" />
         <span className="globe-floor" />
-        <span className="globe-cover" />
       </span>
       <span ref={knob} className="globe-knob" aria-hidden>
         <canvas ref={lensCv} className="globe-lens" />
         <span className="globe-glass" />
         <span className="globe-rim" />
         <span className="globe-spec" />
-        <span className="globe-glint" />
       </span>
     </button>
   );
