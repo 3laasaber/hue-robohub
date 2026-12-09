@@ -216,6 +216,12 @@ export function ThemeGlobe({ label, className }: { label: string; className?: st
       const sp = reduced || dragging ? 0 : Math.min(0.07, Math.abs(v) * 0.03);
       setVar("--globe-sx", ((1 + sp) * (1 + 0.035 * press)).toFixed(4));
       setVar("--globe-sy", ((1 - sp * 0.6) * (1 - 0.05 * press)).toFixed(4));
+      // Hidden (display: none, so no size): nothing to draw until it shows (the resize observer
+      // draws it then). Drawing from an empty canvas would throw.
+      if (!sc.width || !sc.height || !lc.width) {
+        prevV = v;
+        return;
+      }
 
       const lights = renderLayers(layers, world, n);
       const cam = p - 0.5 + (isRtl ? -tilt : tilt);

@@ -236,3 +236,28 @@ test("with reduced motion the switch flips at once and the scene stays still", a
   await page.waitForTimeout(600);
   expect(await shot()).toBe(a);
 });
+
+test("a switch with no size (hidden page) draws nothing and breaks nothing, then draws when shown", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  // Hidden from the first moment, as the clickjacking guard does when the site is framed.
+  await page.addInitScript(() => {
+    new MutationObserver((_, o) => {
+      if (!document.documentElement) return;
+      document.documentElement.style.display = "none";
+      o.disconnect();
+    }).observe(document, { childList: true });
+  });
+  await page.goto("/");
+  await page.waitForTimeout(800);
+  await expect(page.locator("html")).toHaveCSS("display", "none");
+  await page.evaluate(() => document.documentElement.style.removeProperty("display"));
+  const globe = page.getByTestId("theme-globe").first();
+  await expect(globe).toBeVisible();
+  await expect
+    .poll(() => globe.evaluate((b) => (b.querySelector(".globe-scene") as HTMLCanvasElement).width))
+    .toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
