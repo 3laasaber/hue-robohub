@@ -607,8 +607,8 @@ export function CircuitEditor({ id, share, layout = "circuit" }: { id: string; s
         <IconButton icon={sim.sound ? "volume" : "mute"} label={t("sound")} active={sim.sound} onClick={() => sim.setSound(!sim.sound)} />
       </div>
       {layout === "circuit" && <>
-        <Button size="sm" icon="code" onClick={() => { setSide("code"); setSideOpen(side !== "code" || !sideOpen); setMobile("code"); }}>{t("code")}</Button>
-        <Button size="sm" onClick={() => { setAdvanced(!advanced); if (advanced) setBottomOpen(false); }}>{advanced ? l({ en: "Simple view", ar: "واجهة بسيطة" }) : l({ en: "More tools", ar: "أدوات إضافية" })}</Button>
+        <Button size="sm" icon="code" onClick={() => { const opening = side !== "code" || !sideOpen; setSide("code"); setSideOpen(opening); setMobile(opening ? "code" : "circuit"); }}>{t("code")}</Button>
+        <Button size="sm" onClick={() => { setAdvanced(!advanced); if (advanced) { setBottomOpen(false); setView3d(false); setSideOpen(false); setMobile("circuit"); } }}>{advanced ? l({ en: "Simple view", ar: "واجهة بسيطة" }) : l({ en: "More tools", ar: "أدوات إضافية" })}</Button>
       </>}
       <div className="flex items-center gap-1">
         {!readOnly && !p.local && <IconButton icon="history" label={t("versions")} onClick={() => setDialog("versions")} />}
