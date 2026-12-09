@@ -20,7 +20,7 @@ export type Impact = {
 const MIN = 5;
 
 const LABEL: Record<keyof Omit<Impact, "since" | "team">, { ar: string; en: string }> = {
-  members: { ar: "عضو في المجتمع", en: "community members" },
+  members: { ar: "حساب طالب نشط", en: "active student accounts" },
   attendances: { ar: "مرة حضور في الجلسات", en: "session attendances" },
   sessions: { ar: "جلسة تدريب", en: "training sessions" },
   certificates: { ar: "شهادة اتسلمت", en: "certificates awarded" },
@@ -121,8 +121,8 @@ export function LiveImpact({ locale, id = "impact" }: { locale: string; id?: str
       </ul>
       <p className="mt-4 text-xs text-fog">
         {ar
-          ? "الأرقام بتتحدّث لوحدها من نظام الحضور والشهادات."
-          : "Live from our attendance and certificates system."}
+          ? "الأرقام من السجلات الإلكترونية المتاحة، ولا تمثل بالضرورة إجمالي المشاركين أو أعضاء المجتمع."
+          : "Counts from available digital records, not necessarily total participants or community membership."}
       </p>
     </section>
   );
