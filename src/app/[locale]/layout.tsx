@@ -6,7 +6,6 @@ import { Hydrated, JS_GATE } from "@/components/motion/js-gate";
 import { FRAME_GUARD, HTTPS_UPGRADE, SW_REGISTER, AR_REDIRECT } from "@/lib/inline-scripts";
 import { APPEARANCE_BOOT } from "@/lib/appearance";
 import { AppearanceDialog } from "@/components/site/appearance-dialog";
-import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { MenuSheet, type MenuPreview } from "@/components/site/menu-sheet";
@@ -88,7 +87,7 @@ export default async function SiteLayout({ children, params }: { children: React
 
   const previews: MenuPreview[] = PREVIEWS.filter((p) => !(hidden as string[]).includes(p.key)).map((p) => {
     const e = art(...p.art);
-    return { key: p.key, href: p.href, image: e ? artUrl(e, 1080) : null, caption: p.caption[locale] };
+    return { key: p.key, href: p.href, image: e ? artUrl(e, 480) : null, caption: p.caption[locale] };
   });
 
   const seeds: SearchSeed[] = [
@@ -144,7 +143,6 @@ export default async function SiteLayout({ children, params }: { children: React
         <TabBar locale={locale} t={t.nav} />
         {STATIC_SITE && <Announcement initial={announcementOf(settings, locale)} locale={locale} localePrefix={locale === "ar" ? "/ar" : ""} />}
         <Mascot locale={locale} />
-        <SmoothScroll />
         <Hydrated />
         {STATIC_SITE && <Telemetry host={new URL(SITE_URL).hostname} locale={locale} />}
       </body>

@@ -92,13 +92,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     (hero.videoId && films.find((f) => f.id === hero.videoId)) ||
     films.find((_, i) => videos[i]!.kind === "hero") ||
     null;
-  const ambient = heroFilm?.hls ? heroFilm : null;
+  // Video remains available on demand; the first view never autoplays it.
 
   const heroStats: HeroStat[] = [
     { value: tracks.length, label: t.stats.tracks },
     { value: teams.length, label: t.stats.teams },
     // Only counts read from the data (no fixed numbers); a zero isn't shown.
-    ...(members > 0 ? [{ value: members, label: t.stats.members }] : []),
+    ...(members > 0 ? [{ value: members, label: locale === "ar" ? "حساب طالب نشط" : "Active student accounts" }] : []),
     ...(events > 0 ? [{ value: events, label: t.stats.events }] : []),
     ...(projects > 0 ? [{ value: projects, label: t.stats.activeProjects }] : []),
   ].slice(0, 4);
@@ -145,7 +145,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         image={heroImageOf(settings) ?? art("hero")}
         stats={heroStats}
         film={heroFilm}
-        ambient={ambient}
+        ambient={null}
         thumbs={
           ["team_sprint", "track_embedded", "team_sumo"].map((n) => art(n)).filter((e) => !!e) as NonNullable<
             ReturnType<typeof art>
@@ -164,7 +164,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <section
           id="tracks"
           aria-labelledby="tracks-title"
-          className="relative mx-auto max-w-[1680px] px-5 py-24 sm:px-8 lg:py-36"
+          className="relative mx-auto max-w-[1680px] px-5 py-16 sm:px-8 lg:py-24"
         >
           <SectionHead
             id="tracks-title"
@@ -178,7 +178,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               </ButtonLink>
             }
           />
-          <Reveal className="mt-14">
+          <Reveal className="mt-8">
             <TrackPanels tracks={trackPanels} cta={t.common.learnMore} />
           </Reveal>
         </section>
@@ -190,11 +190,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <section
           id="compete"
           aria-labelledby="compete-title"
-          className="carbon relative overflow-hidden border-y border-[var(--line)] py-24 lg:py-36"
+          className="carbon relative overflow-hidden border-y border-[var(--line)] py-16 lg:py-24"
         >
           <div aria-hidden className="speedlines absolute inset-0" />
           <div className="relative mx-auto max-w-[1680px] px-5 sm:px-8">
-            <header className="mb-14 grid gap-6 lg:grid-cols-12 lg:items-end">
+            <header className="mb-8 grid gap-6 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-8">
                 <Reveal as="p" className="t-eyebrow mb-5 flex items-center gap-3 text-mist">
                   <span className="t-data text-team-sumo">04</span>
@@ -203,7 +203,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
                 </Reveal>
                 <h2
                   id="compete-title"
-                  className="t-display origin-bottom-left text-[clamp(3rem,9vw,8.6rem)] text-chalk [transform:skewX(-8deg)] rtl:origin-bottom-right"
+                  className="t-display origin-bottom-left text-[clamp(2.4rem,5vw,4.8rem)] text-chalk [transform:skewX(-8deg)] rtl:origin-bottom-right"
                 >
                   <span className="block">{locale === "ar" ? "صُممت" : "Built to"}</span>
                   <span className="block text-transparent [-webkit-text-stroke:1.5px_var(--color-chalk)]">

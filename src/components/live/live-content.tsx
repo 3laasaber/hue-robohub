@@ -104,11 +104,11 @@ function EventCard({ e, locale, past, href }: { e: SiteItem; locale: string; pas
         <h3 className="t-title text-xl text-chalk">{titleOf(e, locale)}</h3>
         {summaryOf(e, locale) && <p className="text-[0.97rem] leading-relaxed text-mist">{summaryOf(e, locale)}</p>}
         {bodyOf(e, locale) && !past && <p className="whitespace-pre-line text-sm leading-relaxed text-fog">{bodyOf(e, locale)}</p>}
-        {((link && !past) || (href && e.slug)) && (
+        {(link || (href && e.slug)) && (
           <div className="mt-2 flex flex-wrap gap-2">
-            {link && !past && (
+            {link && (
               <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm w-fit">
-                <span>{t.register}</span>
+                <span>{past ? (locale === "ar" ? "المصدر الرسمي" : "Official source") : t.register}</span>
                 <Icon name="arrowUpRight" size={14} />
               </a>
             )}
@@ -212,6 +212,15 @@ export function LiveList({ kind, locale, href, initial }: { kind: "post" | "proj
  * One news post, project or event. Pre-rendered pages pass the slug and the build-time copy; the
  * ?s=<slug> pages serve items published since the last build. Both refresh live.
  */
+/** Render safe editorial source links without allowing HTML or executable URL schemes. */
+function EditorialBody({ body }: { body: string }) {
+  return <>{body.split(/(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g).map((part, index) => {
+    const match = /^\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(part);
+    const url = match ? safeLink(match[2]) : null;
+    return url && match ? <a key={index} href={url} target="_blank" rel="noopener noreferrer" className="break-words text-cyan underline underline-offset-4">{match[1]}</a> : part;
+  })}</>;
+}
+
 export function LiveDetail({ kind, locale, backHref, slug: fixed, initial }: { kind: "post" | "project" | "event"; locale: string; backHref: string; slug?: string; initial?: SiteItem }) {
   const t = tr(locale);
   const [slug, setSlug] = useState<string | null>(fixed ?? null);
@@ -240,6 +249,7 @@ export function LiveDetail({ kind, locale, backHref, slug: fixed, initial }: { k
   const i = s.data;
   const link = safeLink(i.url);
   const track = trackName(i.track, locale);
+  const pastEvent = kind === "event" && new Date(i.ends_at ?? i.starts_at ?? 0).getTime() < Date.now() - 6 * 3600_000;
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-6">
       {back}
@@ -267,10 +277,10 @@ export function LiveDetail({ kind, locale, backHref, slug: fixed, initial }: { k
       {summaryOf(i, locale) && <p className="text-xl leading-relaxed text-frost">{summaryOf(i, locale)}</p>}
       {kind === "event" && <EventRsvp eventId={i.id} locale={locale} />}
       {i.image_path && <Cover item={i} full className="rounded-[20px] border border-[var(--line-2)]" />}
-      {bodyOf(i, locale) && <div className="whitespace-pre-line text-pretty text-lg leading-relaxed text-mist">{bodyOf(i, locale)}</div>}
+      {bodyOf(i, locale) && <div className="whitespace-pre-line text-pretty text-lg leading-relaxed text-mist"><EditorialBody body={bodyOf(i, locale)} /></div>}
       {link && (
         <a href={link} target="_blank" rel="noopener noreferrer nofollow" className={cn("btn w-fit", kind === "event" && "btn-primary")}>
-          <span>{kind === "event" ? t.register : t.open}</span>
+          <span>{kind === "event" ? (pastEvent ? (locale === "ar" ? "المصدر الرسمي" : "Official source") : t.register) : t.open}</span>
           <Icon name="arrowUpRight" size={14} />
         </a>
       )}
