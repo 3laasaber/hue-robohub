@@ -4,6 +4,7 @@ const ar: Dictionary = {
   meta: { skip: "تخطَّ إلى المحتوى" },
   nav: {
     appearance: "المظهر",
+    nightMode: "الوضع الليلي",
     signInShort: "دخول",
     signIn: "تسجيل الدخول",
     signInApp: "دخول BuildX App",

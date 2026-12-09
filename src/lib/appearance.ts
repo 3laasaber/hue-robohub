@@ -71,6 +71,16 @@ export function parseAppearance(raw: string | null | undefined): Appearance {
   }
 }
 
+/** Remember an appearance on this device (the default is stored as nothing). */
+export function saveAppearance(a: Appearance) {
+  try {
+    if (JSON.stringify(a) === JSON.stringify(DEFAULT_APPEARANCE)) localStorage.removeItem(APPEARANCE_KEY);
+    else localStorage.setItem(APPEARANCE_KEY, JSON.stringify(a));
+  } catch {
+    /* private mode: it still applies for this visit */
+  }
+}
+
 /** "auto" follows the device (light when it asks for light, otherwise navy). */
 export const resolveTheme = (t: Theme, prefersLight: boolean): Exclude<Theme, "auto"> => (t === "auto" ? (prefersLight ? "light" : "navy") : t);
 

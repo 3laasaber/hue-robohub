@@ -3,13 +3,14 @@ import Link from "next/link";
 import { APP_HREF, COMMAND_URL } from "@/lib/deploy";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Lockup } from "@/components/brand/logo";
+import { Lockup, Mark } from "@/components/brand/logo";
 import { Icon } from "@/components/brand/icons";
 import { cn } from "@/lib/cn";
 import { localePath, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n";
 import { PRIMARY_NAV, isActive } from "./nav";
 import { ui, useUi } from "./ui-state";
+import { ThemeGlobe } from "./theme-globe/theme-globe";
 
 /**
  * Site header: transparent over cinematic heroes, glass once scrolled, tucks away while reading down
@@ -81,7 +82,10 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["nav"] }) 
       {!scrolled && <div aria-hidden className="pointer-events-none absolute inset-0 -bottom-10 bg-gradient-to-b from-void/80 to-transparent" />}
       <div className="relative mx-auto flex h-[3.75rem] max-w-[1680px] items-center gap-4 px-4 sm:px-6 lg:h-[4.5rem] lg:px-8">
         <Link href={href("/")} aria-label="BuildX HUE — home" className="relative z-10 -m-1 rounded p-1">
-          <Lockup size="sm" className="lg:hidden" />
+          {/* Phones get a compact mark so the search, the day/night switch, sign-in and the menu all fit. */}
+          <Mark className="h-9 w-auto min-[380px]:hidden" />
+          <Lockup size="sm" compact className="hidden min-[380px]:flex sm:hidden" />
+          <Lockup size="sm" className="hidden sm:flex lg:hidden" />
           <Lockup className="hidden lg:flex" />
         </Link>
 
@@ -111,7 +115,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["nav"] }) 
           })}
         </nav>
 
-        <div className="ms-auto flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
+        <div className="ms-auto flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={() => ui.set({ search: true, menu: false })}
@@ -121,10 +125,11 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["nav"] }) 
             <Icon name="search" size={19} />
             <kbd className="hidden rounded border border-[var(--line-2)] px-1.5 py-0.5 font-mono text-[0.6rem] tracking-wider text-fog 2xl:inline">⌘K</kbd>
           </button>
+          <ThemeGlobe label={t.nightMode} className="sm:mx-1" />
           <button
             type="button"
             onClick={() => ui.set({ appearance: true, menu: false, search: false })}
-            className="flex size-10 items-center justify-center rounded-md text-mist transition-colors hover:text-chalk"
+            className="hidden size-10 items-center justify-center rounded-md text-mist transition-colors hover:text-chalk sm:flex"
             aria-label={t.appearance}
             title={t.appearance}
             data-testid="appearance-open"
@@ -147,9 +152,9 @@ export function Header({ locale, t }: { locale: Locale; t: Dictionary["nav"] }) 
               <span className="2xl:hidden">CC</span>
             </Link>
           )}
-          <a href={APP_HREF} className="btn btn-sm !px-2.5 min-[360px]:!px-3 sm:!px-4" aria-label={t.signIn}>
+          <a href={APP_HREF} className="btn btn-sm !px-2.5 min-[480px]:!px-3 sm:!px-4" aria-label={t.signIn}>
             <Icon name="lock" size={15} />
-            <span className="hidden min-[360px]:inline sm:hidden">{t.signInShort}</span>
+            <span className="hidden min-[480px]:inline sm:hidden">{t.signInShort}</span>
             <span className="hidden sm:inline">{t.signIn}</span>
           </a>
           <Link href={href("/join")} className="btn btn-primary btn-sm hidden md:inline-flex">

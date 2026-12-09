@@ -2,6 +2,7 @@ const en = {
   meta: { skip: "Skip to content" },
   nav: {
     appearance: "Appearance",
+    nightMode: "Night mode",
     signInShort: "Sign in",
     signIn: "Sign in",
     signInApp: "BuildX App",
