@@ -33,7 +33,7 @@ function hasWebGL() {
 
 function chooseMode(): MascotMode {
   const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "poster";
+  if (window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return "poster";
   if (nav.connection?.saveData || (nav.deviceMemory && nav.deviceMemory < 2)) return "poster";
   return hasWebGL() ? "3d" : "poster";
 }
@@ -55,7 +55,7 @@ export function Mascot({ locale }: { locale: Locale }) {
     let done = false;
     let timer = 0;
     let idle = 0;
-    const events = ["pointerdown", "keydown", "scroll", "touchstart", "pointermove"] as const;
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
     const start = () => {
       if (done) return;
       done = true;
