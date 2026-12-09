@@ -5,8 +5,7 @@
  * whole strip hides until two numbers are, so the page never brags about a zero.
  */
 import { useEffect, useRef, useState } from "react";
-import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-public";
-import { timeoutSignal } from "@/lib/timeout";
+import { publicGet } from "@/lib/public-cache";
 
 export type Impact = {
   members: number;
@@ -19,7 +18,6 @@ export type Impact = {
   since: string | null;
 };
 const MIN = 5;
-const KEY = "bx-impact";
 
 const LABEL: Record<keyof Omit<Impact, "since" | "team">, { ar: string; en: string }> = {
   members: { ar: "عضو في المجتمع", en: "community members" },
@@ -35,25 +33,11 @@ const ORDER = ["members", "attendances", "sessions", "certificates", "projects",
 export function useImpact() {
   const [d, setD] = useState<Impact | null>(null);
   useEffect(() => {
-    try {
-      const c = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as { at: number; d: Impact } | null;
-      if (c && Date.now() - c.at < 600_000) return setD(c.d);
-    } catch {}
-    fetch(`${SUPABASE_URL}/rest/v1/rpc/site_impact`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-      body: "{}",
-      signal: timeoutSignal(8000),
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((x: (Impact & { ok?: boolean }) | null) => {
-        if (!x?.ok) return;
-        setD(x);
-        try {
-          sessionStorage.setItem(KEY, JSON.stringify({ at: Date.now(), d: x }));
-        } catch {}
-      })
+    let alive = true;
+    publicGet<Impact & { ok?: boolean }>("site_impact", { rpc: true, ttl: 600_000 })
+      .then((data) => { if (alive && data?.ok) setD(data); })
       .catch(() => undefined);
+    return () => { alive = false; };
   }, []);
   return d;
 }
