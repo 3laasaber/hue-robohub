@@ -78,7 +78,10 @@ function ThreadView({ me, phone }: { me: StaffRow; phone: string }) {
     const t = setInterval(reload, 15_000);
     return () => clearInterval(t);
   }, [reload]);
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [data?.items.length]);
+  // In braces: newer browsers return a promise from scrollIntoView, and React would call it as a cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [data?.items.length]);
   const open = !!data?.last_in && Date.now() - new Date(data.last_in).getTime() < DAY;
   const canSend = can(me, "whatsapp");
   const name = who?.name || who?.profile || "";

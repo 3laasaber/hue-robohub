@@ -537,7 +537,10 @@ export function BaqlozChat({ who, first, items, onClose }: { who: Who; first: st
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView?.({ block: "end" }), [msgs, busy]);
+  // In braces: newer browsers return a promise from scrollIntoView, and React would call it as a cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ block: "end" });
+  }, [msgs, busy]);
 
   const send = async (raw: string) => {
     const q = raw.trim().slice(0, 400);
