@@ -10,8 +10,8 @@ function common(dev: boolean, mediaBase?: string) {
   const media = [...MEDIA_HOSTS, ...(mediaBase ? [mediaBase] : [])].join(" ");
   return [
     "default-src 'self'",
-    `img-src 'self' data: blob: ${media}`,
-    `media-src 'self' blob: ${media}`,
+    `img-src 'self' data: blob: ${media} https://3laa.site`,
+    `media-src 'self' blob: ${media} https://3laa.site`,
     "font-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     `connect-src 'self' ${media} https://challenges.cloudflare.com https://plausible.io${dev ? " ws: wss:" : ""}`,
