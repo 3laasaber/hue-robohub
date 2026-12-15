@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T21:44:43.459Z",
+  "generated_at": "2026-12-15T01:54:50.759Z",
   "failed": [],
   "items": [
     {
@@ -9,16 +9,16 @@
       "source": "موقع في الجامعة",
       "published": "2026-12-13T12:40:00.000Z",
       "category": "Robotics Arabic",
-      "score": 80
+      "score": 79
     },
     {
-      "id": "43741597643e45005434",
-      "title": "التعليم العالي: فريق طلابي بجامعة بورسعيد يحصد المركز الأول في هاكاثون CAMPUS 101 - جريدة الأهالي المصرية",
-      "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5ZTENHMk15ZnNHQ0w1VzQ0bk1WaVMtNUFWTm85aDlsNDJSc3NIbG5FU2MwZGo2TnRtWEhxTWlGUU9VQWlrWXlQMDlQOUk3eEox?oc=5",
-      "source": "جريدة الأهالي المصرية",
-      "published": "2026-12-12T03:12:06.000Z",
+      "id": "a9e91842c49bf1d45798",
+      "title": "جامعة بنها تشارك بمشروعين ابتكاريين في نهائيات مسابقة إدارة المخلفات الجامعية 2026 - الوطن",
+      "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFA1b3NPZTVhQmRERkxfRGlSTHVvOGxfMHoyMUlEM2h4WjNuMm1uQW50OHcyVFRGSzFOa0JjRDBJNW9oWnRpc1V1ckZieXNvMjczN1RYYmllRFVSLWEw?oc=5",
+      "source": "الوطن",
+      "published": "2026-12-06T12:30:06.000Z",
       "category": "Hackathon Arabic",
-      "score": 79
+      "score": 72
     },
     {
       "id": "7c33acff8950eb641406",
@@ -36,7 +36,7 @@
       "source": "اليوم السابع",
       "published": "2026-12-02T08:00:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 69
+      "score": 68
     },
     {
       "id": "cde46020cdc47f79d707",
@@ -53,6 +53,15 @@
       "link": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE9QREtrSjcyaVdja3hRaDFXT2k4U1VSaUl3ZUFYbXh1MDdSWW5aRGxiSS1LTUhxNUU2M21GaVRaTjZVX3M?oc=5",
       "source": "بالبلدي",
       "published": "2026-11-24T09:21:07.000Z",
+      "category": "Hackathon Arabic",
+      "score": 65
+    },
+    {
+      "id": "f97275284652f463a4ad",
+      "title": "جامعة القاهرة: الفائزون في هاكاثون الذكاء الاصطناعي حصلوا على جوائز قدرها 560 ألف جنيه - Masrawy",
+      "link": "https://news.google.com/rss/articles/CBMizAVBVV95cUxQX2VZY2s4cHBnNVVQWTRna3kwS3JXTldmWFdqSWtkRE9wUjZrQnNoMWludE9YNjJ1VmpQOGpZNzdONzg4VW01eDAtZmpRZG01QXZJZ3ZSVm5oVlBjb2p1NjF3V29hRDAwNDM2OFpmRnhvTFA1bXZqd1VuNHNrWEQ4U0ltZGxfcE5QRV81M2NSelBSQTVaRmFHUTJTXzU3M1M0UkVLdTduaFcyd3lYYWVuc0dsUzVpV2tnUFpZMm4tRVBBdl9FVEJ6elp5bGhzZ2g1aTB6M2tVbjBZbHltdjA5djM3cHZlQnBOYlByT05XU3BiRnQ5UzFLcEhlVWk3cFlvUUc0dVIwandjTkZ0eEw3SXpGRGVCcFZHQjY0ZHYzX1JrM0VYV3RfZ1NFMmMwMXFiWUhvN09UeVRJeDV0N010cl9IWDd0Tk5oVnBTelVPb1lEcWxlWFBoVjJTb3Zqd1R2UDlLcFROWlhRbi1rYWNFREVjanhXY3hFMWxZTVhSNVBXeUs5YUxfUkszanlJVk9rMmE3Z1NsQmM2TnU0T0lzb0VHT0dmN0ZueVBKM2ZpWlRMNkJONEVjRlJIOE9GOTlDZDJla1BxalBRQ1dhdEN6aW9taUlVQmt1Q1AxbnJkWjAtTENZQ25SejIyVnRSTkhoUWdLdDhpNGpBeWpsZUxCd0kzYzNnZHNfRTBoQXh1WHgwaG1ITmNqVUt0RFpjRVk1LXBhYVVVTzVXUS1lYWJvWENtUGI5VTU4SGlzUjNxZ1Z0cDhDX0F2OUsycVBPUWYzZWVaOUVvZDVMNnh2dmpPdFRuNHdQeGNUTmt4N29YbHlSaUNFUXd1enk1Z0NPaG1WQmktTVRUTEo2VlFubXF6NExvRVhEZ2pVX3NBVy1EMEN1THpzd3lSbjdObHV0RjZLR0FuTjJnczVSanNEOWg5Mkd5QkNkY1JQSXBXSNIB0gVBVV95cUxOVFNNa1o2ZC1wcXJrRHFrekxxWkN6c2o4dlRMSGk0X2pRTm40Z2RUM0NLNnVvSkdPMDg1Q0RBLTRqbFNPUFpEeE9TdFhkNDYzUEZ2LW9kbXVMNlZ0MVJhZGtDaVV3eWJlby13cXRqYXBpSEdzWk9hUUJyaDVMNUcyc0tNMTVwVDY5MlNqUlVlQ1dsTVMxT1YzTl9yLVMxTDNQVlpWeHRybWFJZHpsZGJKRFF0R0lwakpUS2RhdUlRMEtGeUNnTjc1VTNMTzV4WG8tU3hGQ3ktNXNPYUdSS2RXbmc1dERUa3ZTWWNhRTVUNnV2RnJwdjJuSzVacndyXzduZFkxRFg1alpBSURNdFQtVE5VdUhzbmhiRTUyaHMxQk5wbVRSU1ExQ2ZDaHJaMlVQQWxmY1lkMGo1MVBXbWdLQ2hVbGhUOFZkeEg0M3dNYkpkSEtwVERBYnBVcTl0LWFIN0w2dUFvOTR2MUVrRTdFRFZYcnlUNU84d1ozdmMxOGF1OTlkSGdfSkQ1NDc1Q1ZVVjlUSWdKREFzZGZoTE9QbDVCUlZtOEoydHZ0eXdEaEIxYjNkMHp3cmxyR0VnT1VnVG8weHZKNFRWa0lWbW5VREZ0N0V4NFZzSXN5Y0p1cDBfYmRsdGZMUjJNTnc5ZlJzN1l2VnQ0NmtwSGg1aUlhaF8yNWpGRHFweWlsNjdhenhKQ3pkWmdLbm5EUm12TXNZS0JFUXVudkdIa1NJMTJHWktfcms5R0NqSnk3YndyZlU5ZFNOTkhUSDZsdmlXUGhCTWRIRjFCdGRqVkJDMElyMlN2a3E5cTFOdVdrem5NVkZxMUU2Rk1ZUWR0VFhVY2dQYWFjN09ZNjdINnEyaUQ3cnVYd0ZSYzl1UW1NN2NlTnZTckdDbThaQU5FTkxTNnFMc1gwTlhfaVg2b3dKRWkwb256M2V3cWJmbUNCenJYbFplZw?oc=5",
+      "source": "Masrawy",
+      "published": "2026-11-24T08:00:00.000Z",
       "category": "Hackathon Arabic",
       "score": 65
     },
@@ -84,10 +93,10 @@
       "score": 65
     },
     {
-      "id": "1208f19c3631d9d8156b",
-      "title": "560 ألف جنيه جوائز.. جامعة القاهرة تكشف الفائزين في هاكاثون الذكاء الاصطناعي |صور - بوابة الأهرام",
-      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9TNG9TRFZ1YVFla3huOG4yQ0RxbTU0RTZiTFdNOUMybmF0UFNXWFlIRXBjRm1WaDQ5S1RFRVlMU29tRk8yZ2RxZG1FYWl0NW9kOTFxeWNB?oc=5",
-      "source": "بوابة الأهرام",
+      "id": "a69e6f53702fcfb8f410",
+      "title": "جامعة القاهرة تعلن الفائزين في هاكاثون الذكاء الاصطناعي ومسابقة مشروعات التخرج - بوابة دار الهلال",
+      "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBSYUZaYWlUY19wWmEzTW9CZzV1dkE5am9ST0lEOWROMWJEYkhLbVB3ZjJNODJPTVdpSzVxOW1HYlVKa1czUnN3QXhVcWc1LTdRb1E?oc=5",
+      "source": "بوابة دار الهلال",
       "published": "2026-11-23T08:00:00.000Z",
       "category": "Hackathon Arabic",
       "score": 65
@@ -118,6 +127,33 @@
       "published": "2026-11-02T08:00:00.000Z",
       "category": "Hackathon Arabic",
       "score": 65
+    },
+    {
+      "id": "08e615cf63024d6543a1",
+      "title": "\"إيتيدا\" تدعم شركات التكنولوجيا في هاكاثون لحل تحديات المالية العالمية - اليوم السابع",
+      "link": "https://news.google.com/rss/articles/CBMivwRBVV95cUxPTHRyN1Nqd044dDU2ZEhqMm5hMm9FYk1tVVlLbkNyUTdZR0tFRU5LVGtCZUEyVEpvWVlGdXpjaUh2YVM5RlJoWlpxWTl5VjdnVlQ5RTh0YnIzbTN3bFkzcEkyRnY3bUY4MnZTbjJGcEFzQ3Y1eHd5Xzhpa1hDdi1MTzBZMEFpMlpwTzV5NG1tb2RoSUhKcEc5T1VwcDJjUTlxeXZHQTlyUTRmQ1h0VTNhZEN1a1JJcmZVZ2VzOGFaYW1SQlZPQ3lWb29fZnBidkgzUXZxRG5ZMWhGXzlmek92R2tvSEtwNHJ5cGxySlJhbFJ4ampXQ29yZmxTWl9sS2I0cW9oUGw5ZHNUZ1M2SS1nNk1fVUwyazhFYm4zbDJEVnRRTGN2ZnFkS1pYLUVLZEw1ZklJWlk1SUctbDhQS3NCZHdRRjhzamozM3BjdnBqYXdsTWE5cTZEaGxHeGZmdWkwYXN0LTlWUmoyUU41Y1hpSDd1eG8tZGJ6SFdkbDB1cHQ5eXRpb1QzbEhWOTlXTHp0VTUwc0Jna1B6WWI0QVREQl9zOWhIWC1nUE1SUFNDN2U5ZDE4M0VHZnVReFFqNkItT2lFN25wRDRhYWZOWWNxY3ZoQjZtQkxNaGlxZGFlLUNGVGhDOWZucXpNRnh0a3JhZ3F3V21uTW1xMWdwUDV6RHhzdmhnMS0wWDR4Wm9DdTJwTk53Z2E0RnY1TWF6UkZpN1ZsbE9qbHhfWEF1VEhMdFVLcHJmb3JRX1dfcHYza9IBugRBVV95cUxNeHI5ZE1ReWoxc0p3bEZ3dTN1VF9kbi1aYTc4b3FtQUw2ajBTRENKZTAySERQLTZjYnFfa21kenk5dnRxZjBqOWVOaldGWWd6dUJqV1NFOE9yRnR6VUw3WW0wVk9xbEpjSmNVV2FKMW5mcVBucWJvS29Yd2puN1RGdzJUeGlQekpRdldEOHI2Z0pIUC0wdjF1ck4zcV83cXJibmphVEI3ZUZ6ckNteDI1Q2FKdVcyWG1ndXhIZDE4OU5pYnZFbUNkQmdvUm1MRVlSMjR2bnJKeUNacHJGZXFmTDlZTHg1SHRJME5pUWFRc2JsRUllMnNVNFhKS01MSFp0cGV2U0UtTkJNOUpBWFpPcXgxUmlrUlZQVGJCMGdrWnZLUm1fTTFiZFhjR0RodmpzX3NxV0JkcUY5cDJOQWxMODhUcm90OWdwZnl2blp4MEJZX21Hc2pUQWx4aklyLURKbFUzYk9ZT0RRaVhSTWcyN2UyeGJZNFVaQnVsUEpfbV9VUTB5OG9wT3hZNTdGaWZjRjZ5bmJDTG5NTDFjUi1BRXZOTUdUMGZPREtZOUhIUHFtUllSekJFZGE1RmFyVy1OVjRQYnZKN3FGdUJ0U3BxQnFrajN0c19aOXZYUmR1YVFvajZUeU5LZkdSQl96dnRvbjRabWZJU21wY2daTlBHWVYtdTdkTUdqd0VpUjF1cFlreHRLcGFsbWpXN3EyZ3N1dDRBcnZ3NkgtQzBmNVE1a1liZHpsakpkMnc?oc=5",
+      "source": "اليوم السابع",
+      "published": "2026-11-27T08:00:00.000Z",
+      "category": "Hackathon Arabic",
+      "score": 50
+    },
+    {
+      "id": "dc2bbba062c71ece18e6",
+      "title": "مكتبة الإسكندرية تختتم مبادرة \"هاكاثون مدن مصر\" لتعزيز الابتكار - بوابة أخبار اليوم الإلكترونية",
+      "link": "https://news.google.com/rss/articles/CBMi_gJBVV95cUxObTJRZnUxRGVGWFN1TF9tX3hCTXNFWVR0MlhKUEdMRTFNTmwwNjRacHptS2lFeEp1ZFBZMVhPclRhb1BLXzFPMkRHVGo1eWdmT1RoeXVqUFBtbktIOTVIZXNTUENYa3pWc1dwLTNXTGhWbktWRmU2Vm5CM0gwYnpCRk5SNFFjMzVHbXFmYkVydFBYVS1pVjJYeDQ3LWt6a3lZTkozV3p6UEpDYmR5VGtwVFcyVktvcjNPZ3JtRi1QNDhiWDVNMHJZUEdmUWVRTFg3dTNmVlBUc0VlcU9TQzMxNHE4QXM2cjZSaEt0VjM2WUU0cjhIa1Z4VE1XcTVaQVNsdWZ0dU45ME8wcjJCamI3RE9VSV9YOFBiVFZCeUFGa002akNLOUNnZHh0WjJFVWhLQzN5bEZ6Nnp5YWlUd3I5OHN6WVFad1dMck15VS1QenlsM0VCZmFJcTVrU1BiY3RHTkh2QW1hWHcteks4eXBVTEhUMnVfN1hyR201VTNR?oc=5",
+      "source": "بوابة أخبار اليوم الإلكترونية",
+      "published": "2026-11-26T08:00:00.000Z",
+      "category": "Hackathon Arabic",
+      "score": 50
+    },
+    {
+      "id": "6fba10f73978cdbb2a04",
+      "title": "وزيرا المالية والاتصالات يطلقان هاكاثون لتطوير الخدمات الحكومية بالذكاء الاصطناعي - جريدة النهار المصرية",
+      "link": "https://news.google.com/rss/articles/CBMiTEFVX3lxTFBadEd5dEdVbm5yYUdHUzNTbW1DN25lcU9neU9ya3hoaVJnQnlQeWwtdmxseklzQTdnd3oydkRkbGkwQVRodkdyeGpyRjg?oc=5",
+      "source": "جريدة النهار المصرية",
+      "published": "2026-11-25T07:19:25.000Z",
+      "category": "Hackathon Arabic",
+      "score": 50
     },
     {
       "id": "8930df5987d59924f5d1",
