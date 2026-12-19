@@ -1,8 +1,6 @@
 {
-  "generated_at": "2026-12-18T12:52:07.150Z",
-  "failed": [
-    "Innovation"
-  ],
+  "generated_at": "2026-12-19T12:17:21.939Z",
+  "failed": [],
   "items": [
     {
       "id": "15a71bbc49d9721b0bee",
@@ -20,16 +18,7 @@
       "source": "جريدة الدستور",
       "published": "2026-12-18T08:02:48.000Z",
       "category": "Robotics Arabic",
-      "score": 80
-    },
-    {
-      "id": "82b30f22044063bd3ac1",
-      "title": "«الاقتصاد الرقمي» تختتم هاكاثون الذكاء الاصطناعي لطلبة الجامعات الأردنية - جريدة الدستور",
-      "link": "https://news.google.com/rss/articles/CBMi4ARBVV95cUxNd1hIc0dSeTU3TTNtUjBXSXhON0NZWHBPZU45T0htRXdFREpiYjBWdkgwWGM0TmZaclJmbU1jLXBTYzI5cUtKM3lOZzBtVDl1NWI5UHpvcVFuZmRreUNobW51ei1yX19CRklGYTFqWHVsd3JxcjhEVW9fQ1lnRHZBNTJYTGhhV0wweVZRMmxwNG5pRDJkZVRfYlgwTVdmYS1rOHJiQnpOYmdSZm9qTks3YmtDYmhSZDljblVrTmNoal8zYW9VSk1rRHo1b1l6SGtWNGxxRVl0Szl5QWtVLTZJSWVja3FTcW9ZTm1uMGNfcG9JbnBGRnJFeUxUVnBSbEdxNVF0VGV3UTB6QkhucFZ4d0lPOWR5YjMyMUpMVWFaZ1JRMG44Tndhd3l0cDZoZEJCMWUxVVE4TXRIOWZwbndfTk56MjFFQkNraDQ3dG1wemtzSkJSQmtWSzNnZEp5a1hRNTJzR2Q2bGhndVlKWEtNMWstY3VlV1h5WVE3RzNzRzdEbGRLSzItR0hqTnFDems1TTVHaGpFb19feWxHX2x4U2NaUW1KTDRVWE4ySDNROWhLZkhKVDk3VmFWeXNXdkNYT2EyTmo4ZEd3bHRzQjFUTFBZU0pVVEVxQTVWZjd3YkpqWnlVNFhIY3JycWd1dldZRW5JcVYzWllObl9jT1hWbHBQUWQ0cm5GUHRaUTZDTFNNV1ZidXNiRFVCZFdHRFFMNC1kdVFmd2s1eG9HZXVyRVA3ZTBCRjdxUUFyNUtnRVJzWERPZVoyZ0RLY3ZLYVRYSUZKM1hCTXRmajJjekhaRQ?oc=5",
-      "source": "جريدة الدستور",
-      "published": "2026-12-17T21:01:50.000Z",
-      "category": "Hackathon Arabic",
-      "score": 80
+      "score": 79
     },
     {
       "id": "2b10271d87aa5c71fda9",
@@ -41,31 +30,22 @@
       "score": 79
     },
     {
-      "id": "1bfc07d9106f2c1da2ce",
-      "title": "وزير التعليم العالي يتفقد «معرض الابتكار والإبداع» ويطلع على مشروعات طلاب هندسة المطرية - بوابة الغد",
-      "link": "https://news.google.com/rss/articles/CBMiQEFVX3lxTFBMNm9tWWFTWnhVUHVlN2NiOTJjazBYWURNNWV1Q0lTYnJ2QTlCSjJjM1Z6X1ZwejVzMWpBOVZOMnA?oc=5",
-      "source": "بوابة الغد",
-      "published": "2026-12-17T12:14:51.000Z",
-      "category": "Robotics Arabic",
-      "score": 79
-    },
-    {
       "id": "d46767d3776d1de86f1c",
       "title": "بيان صادر عن وزارة التعليم العالي والبحث العلمي:\n\nوزير التعليم العالي ورئيس جامعة العاصمة يتفقدان مشروعات التطوير بكلية الهندسة بالمطرية\n\nوزير التعليم العالي ورئيس جامعة العاصمة يفتتحان مشروعات للطاقة النظيفة وأعمال تطوي",
       "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1HakJVaWF6UVZsTUU0cndNdTljQUluNlFoOXJkNUdadjNSM0xNWldKQUtybno4VGxRNlRTY2Z4YkJlS2t0UENLWDJvWWlXbXA0TzAyakd4Y05pNmtuZ2dITXJpSDl1anIwbVE3cU1QNWM4cWc?oc=5",
       "source": "Facebook",
       "published": "2026-12-17T11:25:25.000Z",
       "category": "Robotics Arabic",
-      "score": 79
+      "score": 78
     },
     {
-      "id": "a24bae69eb61938f15eb",
-      "title": "جامعة الإسكندرية تستضيف هاكاثون مدن مصر بمشاركة 78 فريقًا من المبتكرين - جريدة الدستور",
-      "link": "https://news.google.com/rss/articles/CBMiREFVX3lxTE5YTFhEZjdXX01kSzZvaVZuUjVVckpWejJOdUwtRnl1dE91ZzVpNkpURXM4SDJxck9YbUtHWXhObHdWMzVk?oc=5",
-      "source": "جريدة الدستور",
-      "published": "2026-12-16T15:41:20.000Z",
+      "id": "ba67ea046a8ae07a7bf1",
+      "title": "\"الاقتصاد الرقمي\" تختتم هاكاثون الذكاء الاصطناعي لطلبة الجامعات الأردنية - وكالة الانباء الاردنية",
+      "link": "https://news.google.com/rss/articles/CBMivgRBVV95cUxQeXctMjMwaWtmWWZVaVk2RElybTdRRDJnZFVLVlI0b21CdjZCVDh5VWdSQU9PTnJFM21sM25hRGpPYzZ1NFRkU2RYNWk1RzRTX0ZGZ2U4eGV1TnJyOXlpSFFhaTFXOTVXTjZqdVJRUHl1VnZ2MHdQMWxpRHFlVW05c0FVUUpYLXhyR1hZaExHRGlhNFNKcVF2MDNnZVlIZ2h4MmVBRHlZeHFNWWk5blJMQm10NC1JdWZfMW1HNnFGbkZzbHRYZlBibk9DQjNJREJRa01tN3ZWNWQ1TFpaQllZOFZUZTJuemFiMzRoYzdjMDZkd1FQRG95MFZkTXgtZGRMMFFkc1BvOFpJdmcwQW1Tc1Y3WTVEWDU3dFFxUnJFSEpPc0lCWlFSdl80aV9vLVJFWTV2RFF5Qi1QNXczelVvRVY4d0Q3YUZISUxLOGltb0tZSUViSjFBREJEYk1TMjlPaS1qc1ZPd3hRY0FjQ3IxdEdSQ2hBWF9wc0N3LUtpeTk3RHdDNVpSSFhjSVdPNDd3VkJ4VXRfSUVMQl96MzBaZUNTeFAtcTAyeldvNlo5cVdsbjZtRWswemppckM5cERyS1JXdlZyZjRvSUZfZGlTU0VsNU0tVEtvN21KTHZ2TnNXMVd4aDdVTENzZ3JHdEJ2aGNnc3oyR0dtMS1zWTdYOUNfX2Rwa2ZzVmJpVEdaaldSSXd3QzJOdFlEaEdhQlBXN1BCVVBzdVhfMW9xcGFWbnRaZFBuUVp2RC1XR1Bn?oc=5",
+      "source": "وكالة الانباء الاردنية",
+      "published": "2026-12-17T10:57:45.000Z",
       "category": "Hackathon Arabic",
-      "score": 79
+      "score": 78
     },
     {
       "id": "461f68ac397b8c62b734",
@@ -74,7 +54,7 @@
       "source": "اليوم السابع",
       "published": "2026-12-15T21:27:15.000Z",
       "category": "Hackathon Arabic",
-      "score": 78
+      "score": 77
     },
     {
       "id": "43b8b38cd8f4a55ca4d1",
@@ -83,7 +63,7 @@
       "source": "جريدة الدستور",
       "published": "2026-12-15T20:40:36.000Z",
       "category": "Hackathon Arabic",
-      "score": 78
+      "score": 77
     },
     {
       "id": "1e3d056be624452e1fd2",
@@ -127,15 +107,6 @@
       "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5oWUpudGxyMVNZdEU0aEtXckVGaDhkYk1qUVZlNWtVX3V0b1R3aG00LUNjZ0dqZF9KU1BxSjR5OHBad2JGSUVjZG0wNUZFQ0VIeFkw?oc=5",
       "source": "وكالة عمون الاخبارية",
       "published": "2026-11-26T08:26:34.000Z",
-      "category": "Hackathon Arabic",
-      "score": 65
-    },
-    {
-      "id": "e87740dc82f7b47948f5",
-      "title": "طلاب جامعة العاصمة يحصدون المركز الأول في هاكاثون الذكاء الاصطناعي وجائزة 100 ألف جنيه - بالبلدي",
-      "link": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE9QREtrSjcyaVdja3hRaDFXT2k4U1VSaUl3ZUFYbXh1MDdSWW5aRGxiSS1LTUhxNUU2M21GaVRaTjZVX3M?oc=5",
-      "source": "بالبلدي",
-      "published": "2026-11-24T09:21:07.000Z",
       "category": "Hackathon Arabic",
       "score": 65
     },
@@ -218,7 +189,7 @@
       "source": "مجلة أرقام",
       "published": "2026-12-16T18:25:38.000Z",
       "category": "Hackathon Arabic",
-      "score": 64
+      "score": 63
     },
     {
       "id": "cd37157b840557689968",
@@ -227,16 +198,7 @@
       "source": "بوابة أخبار اليوم الإلكترونية",
       "published": "2026-12-15T13:24:07.000Z",
       "category": "Hackathon Arabic",
-      "score": 63
-    },
-    {
-      "id": "d1a0fb3d0030d980d615",
-      "title": "هاكاثون الذكاء الاصطناعي في المالية العامة وجوائز 750 ألف جنيه - نجوم مصرية",
-      "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9MaExmOUJGZEt3M2JzQ3dqb1AwTk90UFBoaXhQbkR6NkwySEVfYjZjTWM0c05nRHVxUWpqZDVIcGlLZm5kaXJuMUc2Rmw2SGt3QWpZRUFBS2d3ZkNSQWdhVEU3MVVibHRvNzVRMjln?oc=5",
-      "source": "نجوم مصرية",
-      "published": "2026-12-06T18:11:59.000Z",
-      "category": "Hackathon Arabic",
-      "score": 54
+      "score": 62
     },
     {
       "id": "304b98a6c2203d82878c",
@@ -248,11 +210,11 @@
       "score": 50
     },
     {
-      "id": "1c5ef5071f92fe1f8403",
-      "title": "كل ما تريد معرفته عن هاكاثون المالية العامة - صدى البلد",
-      "link": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE9EMmhSRkFTcmdTU2R3MUp3aXRHdkV2OTlBYkRkWG5RdFlyNExLNjVCUHIxYm1meGU2N2FPS0hGei1INEc1Z3Nn?oc=5",
-      "source": "صدى البلد",
-      "published": "2026-12-01T08:00:00.000Z",
+      "id": "4a1b941ba0c273b6ec50",
+      "title": "بجوائز 40 ألف جنيه.. «واحات السيليكون» تطلق هاكاثون Tech for Impact في أسيوط - waya.media",
+      "link": "https://news.google.com/rss/articles/CBMiqgJBVV95cUxNa3N0T2g4QUw0VUpxRm1pTnk4eHFtdF8xLUVWM2xqSHI1RXI2aU82dkN3dVhXalN1UVBmN1EyNjBUbktEVU1Zczg1ZXpuYjN3WEFJTnlod3p1b0NJb2pkZGpsNVFmSWMweExUa2hUWGttWWtHUWZnY1d5Z0hhVzBPSXhJalFCMllSZExRWnZvckVpaElWTmxLb0UzTjBIaFlQaldWSVFhWG9TNUJVY2NfazlwZ1NrUlBOR1NmMm1GNDZZVmp2S1ZBczlQek9yRks1aU10R2x0LXFVeFpmemJFT1NWUVVHVGpEUkw2dEVvLS1pdHNkdXg4Vm9EaDBBR2NsWUd4NW1UcUZLMkFhaUpWQzVaVWY4S3FUMkkyRkZ4b1k2TnNSOHpxYkFn?oc=5",
+      "source": "waya.media",
+      "published": "2026-12-01T08:14:38.000Z",
       "category": "Hackathon Arabic",
       "score": 50
     },
@@ -289,15 +251,6 @@
       "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9jOUJVNVBCQmFfalJScTFyRU1rVVlWa0VHODk0YkZkczNpM0ltdm9rd1hsWmxSaW5fTWg0Z0xtOWZyT1NmVWN3cUlRVG4yOHlKY3hvbFh5MS1TR1ZtOF9Z?oc=5",
       "source": "المصري اليوم",
       "published": "2026-11-20T08:00:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 50
-    },
-    {
-      "id": "7a50bda09ce4d3db22b2",
-      "title": "مصر تطلق هاكاثون للذكاء الاصطناعي بالشراكة بين وزارتي الاتصالات والمالية - جولة",
-      "link": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE1pVWs2b01UeEp5M05NRlFuLXR6Ym4yeU1nSllXcUhQZ0R3VHN5NjNXNEhnVkROOTFsR2dv?oc=5",
-      "source": "جولة",
-      "published": "2026-11-09T08:00:00.000Z",
       "category": "Hackathon Arabic",
       "score": 50
     }
