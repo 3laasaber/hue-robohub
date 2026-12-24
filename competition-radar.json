@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T13:54:12.546Z",
+  "generated_at": "2026-12-24T13:57:59.230Z",
   "failed": [],
   "items": [
     {
@@ -12,13 +12,22 @@
       "score": 85
     },
     {
+      "id": "15a88c4ed0490bd543af",
+      "title": "مصر تتقدم في مؤشر الابتكار العالمي 2026.. إنجازات جديدة للجامعات والمراكز البحثية - نافذة على العالم",
+      "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE84Mlhra1ZidENFMjFpQ2ZIcVhVOGJXVFE2NEhJZkFVTF81M24wckNwYTYydUFiS1lreDFUcC1EbHU1UXJoeVl4LWFYUG4tVEdmZ3lPamZDTU5uSnFGLXV0MWZ6ei3SAWRBVV95cUxPODJYa2tWYnRDRTIxaUNmSHFYVThiV1RRNjRISWZBVUxfNTNuMHJDcGE2MnVBYktZa3gxVHAtRGx1NVFyaHlZeC1hWFBuLVRHZmd5T2pmQ01ObkpxRi11dDFmenot?oc=5",
+      "source": "نافذة على العالم",
+      "published": "2026-12-24T11:50:08.000Z",
+      "category": "Hackathon Arabic",
+      "score": 80
+    },
+    {
       "id": "93ffc037b011f3647fd6",
       "title": "ابتكارات طلابية وجوائز عالمية.. جامعة المنصورة الجديدة تجمع رواد التكنولوجيا في معرضها الـ11 - موقع في الجامعة",
       "link": "https://news.google.com/rss/articles/CBMiwAJBVV95cUxNTzZVSGJ4U0lIN1VRMjBhaVJlS0NJSjlURnQxRHBGYkpySi15VVVRb19uaGdwaWs2WlJmMklJc2VtY1htUTY1OHk5NGRGMWFQQjdsQ0tBeTltQUhVeTl4dUVsUkh6RVItUUNoVnBjWTRFdHVKalIycXlRSlluMzhYd2ZuRHRqRDFhYWppanBkdWNDVlcwU1pJcVhHeXVfNFpQdFhmR0M3d0hyQUZudXoxWUJzM1cyamFFSEw4endaaHRZSFVDOGRWcnFmOWltdFlXVDNEd2pBaDRuWjd1ODRiZzQ0LWp6TFFXLU94eWk3WTh1Rmpkekk5bGdPTGdqR0REUUpmbEJ4ZHMzeHluak94alZLVU5yR05GVnZjN0gxcnNWU0g5Mkhrd2tVeHJoNEd1a2dyQmFlMXpaX1ZwMnNGSw?oc=5",
       "source": "موقع في الجامعة",
       "published": "2026-12-22T12:57:03.000Z",
       "category": "Robotics Arabic",
-      "score": 79
+      "score": 78
     },
     {
       "id": "fd7d0cea042f91721aee",
@@ -27,16 +36,7 @@
       "source": "WAYA Media",
       "published": "2026-12-22T08:31:28.000Z",
       "category": "Hackathon Arabic",
-      "score": 79
-    },
-    {
-      "id": "af3b24f1528bdc9dbc79",
-      "title": "طلاب جامعة بنها الأهلية تحصد المركز الثاني في التحدي العالمي للروبوتات GRC 2026 بالأردن - مصر تايمز",
-      "link": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE81TFdvWHRhM1czQmhCNU44QzJFZHRSVFRnUUNlaXBranJHajhGd19ONENwTE5BQXRYcThwUVEyTGU2cHYzNExV?oc=5",
-      "source": "مصر تايمز",
-      "published": "2026-12-21T14:54:40.000Z",
-      "category": "Robotics Arabic",
-      "score": 79
+      "score": 78
     },
     {
       "id": "2d5b4067be582af391ac",
@@ -45,7 +45,7 @@
       "source": "جريدة الدستور",
       "published": "2026-12-18T08:02:48.000Z",
       "category": "Robotics Arabic",
-      "score": 75
+      "score": 74
     },
     {
       "id": "2b10271d87aa5c71fda9",
@@ -54,7 +54,7 @@
       "source": "وكالة أنباء سرايا الإخبارية - حرية سقفها السماء",
       "published": "2026-12-17T12:21:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 74
+      "score": 73
     },
     {
       "id": "a1a2c21d809641dc763e",
@@ -63,7 +63,7 @@
       "source": "زاد الاردن الاخباري",
       "published": "2026-12-17T11:29:11.000Z",
       "category": "Hackathon Arabic",
-      "score": 74
+      "score": 73
     },
     {
       "id": "461f68ac397b8c62b734",
@@ -72,7 +72,7 @@
       "source": "اليوم السابع",
       "published": "2026-12-15T08:00:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 72
+      "score": 71
     },
     {
       "id": "6254c145193cd6dcb528",
@@ -81,7 +81,16 @@
       "source": "وكالة أنباء سرايا الإخبارية - حرية سقفها السماء",
       "published": "2026-12-12T08:00:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 69
+      "score": 68
+    },
+    {
+      "id": "587472d9adf0cf86e17b",
+      "title": "مصر تتقدم إلى المركز 83 عالميا بمؤشر الابتكار وتحصد 5 ميداليات دولية في 2026 - ar.mqalat.nl",
+      "link": "https://news.google.com/rss/articles/CBMiQkFVX3lxTFBWTS12cDVibURCOWw3dGp4ajI3bThUbERBT3ZUSjV3VVVZSTJyZWJ0SktKY0FSZFVTN19tOTZvckltdw?oc=5",
+      "source": "ar.mqalat.nl",
+      "published": "2026-12-24T10:24:07.000Z",
+      "category": "Hackathon Arabic",
+      "score": 65
     },
     {
       "id": "f8b4706003357f82e7a7",
@@ -98,15 +107,6 @@
       "link": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE1XSU9LVWgxLWNYSDU2X3VpSG1TMzFvVWdGVlhlSkZCUFplT0ZDWFd6YzVVX3k3dEtNQzFfLWNqSnBJNVnSAYAFQVVfeXFMTXkyQThOTjFQMXRnaHU0YWVpQl9kbmUxVW0zM2dEYWdJRWhVOHdFdFh2Z21aUElxY0NTMEwtOW85a0pCSk1ERS1LeVZMR1NSS1E4Y0prZmhOZ1FzdjY3UTEzSFpGSnk3SS1IYWFMZjQ5SHVVajU5a1h1MlI1anB2NHpDcnFpaEpEN3hwN19wbVVGcEhUUklrNHJoeTNUUXBFYlo5UElTRGU0U2xmbTFBQ2NRZUwtandkaHVyV2h0TnN3TzVmQlpmSmt4QTBkb2dIY1lHbC0yNHh5ZzJlN1ZIWFpFWlJ6cjQ1a0xPMzMya2dpT0NyaHRnY3Jfb2NqUEF1bUxrODlXYnNfS285X3dQVU1EaTh3eDhIVTFKU1kxU1ZWTHVBbzhqUU1nUERLa3QydTJmLXh4Uk9OMGEyd0JCSC0zY2pYOERIOTNvUUhub2c0WlM4OG9kaDEySHlrXzEyd0F1Y19uVUxFZG9OSDRHWHF5YTQ1OW94akRxMTl5V09kOV9xWGl1V3U1OTZIVzhwWFZhT0xLbWEwZHVhbGwwdkUwcEVJOHV3QzVUaFUyVlg5TFFhd3NjU1J5WXE1RGY5eUhYOXJQN3BOMlRlNktxZWNXd3YxRkRNZ20tbUh3WS1idVhWTGxqb1JUYlhubmtNYWJub2g5STJyNmdnVDJ0ajdxQml2cGRkSDZzODQ2RUd4UjBkVmgyWVVEbGdMdVkyU0piOGVKRFIzRkY3YzRDWHdneFJwRFhNemxOakl0N1pHTzk4dmxRR1JsNk9HOVVlYklyMGNQNTRCbUtrSl9aU1lnVjUwb3VjWVBKd2lNeFVFeVhaOEk2WktDdWRGMUpfeg?oc=5",
       "source": "اليوم السابع",
       "published": "2026-12-02T08:00:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 65
-    },
-    {
-      "id": "cde46020cdc47f79d707",
-      "title": "جامعة الزرقاء تحصد المركز الأول في مسابقة Future Health Impact Hackathon - وكالة عمون الاخبارية",
-      "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5oWUpudGxyMVNZdEU0aEtXckVGaDhkYk1qUVZlNWtVX3V0b1R3aG00LUNjZ0dqZF9KU1BxSjR5OHBad2JGSUVjZG0wNUZFQ0VIeFkw?oc=5",
-      "source": "وكالة عمون الاخبارية",
-      "published": "2026-11-26T08:26:34.000Z",
       "category": "Hackathon Arabic",
       "score": 65
     },
@@ -142,7 +142,7 @@
       "title": "جامعة القاهرة تعلن الفائزين في هاكاثون الذكاء الاصطناعي ومسابقة مشروعات التخرج بجوائز 560 ألف جنيه - المصري اليوم",
       "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5qTzd6bFlfcTBfQlNBSHFlMTgxa2llUDBPX0ppNmJnZ2xBUGdoZWN0bkJaeDI0MzJKUm1uWV9MVUl3SEl1WnRmaDJmdzhYVTNjUFFkZm81SnNpX1RCYjVn?oc=5",
       "source": "المصري اليوم",
-      "published": "2026-11-23T08:03:00.000Z",
+      "published": "2026-11-23T08:00:00.000Z",
       "category": "Hackathon Arabic",
       "score": 65
     },
@@ -205,15 +205,6 @@
       "title": "مكتبة الإسكندرية تختتم مبادرة \"هاكاثون مدن مصر\" لتعزيز الابتكار - بوابة أخبار اليوم الإلكترونية",
       "link": "https://news.google.com/rss/articles/CBMi_gJBVV95cUxObTJRZnUxRGVGWFN1TF9tX3hCTXNFWVR0MlhKUEdMRTFNTmwwNjRacHptS2lFeEp1ZFBZMVhPclRhb1BLXzFPMkRHVGo1eWdmT1RoeXVqUFBtbktIOTVIZXNTUENYa3pWc1dwLTNXTGhWbktWRmU2Vm5CM0gwYnpCRk5SNFFjMzVHbXFmYkVydFBYVS1pVjJYeDQ3LWt6a3lZTkozV3p6UEpDYmR5VGtwVFcyVktvcjNPZ3JtRi1QNDhiWDVNMHJZUEdmUWVRTFg3dTNmVlBUc0VlcU9TQzMxNHE4QXM2cjZSaEt0VjM2WUU0cjhIa1Z4VE1XcTVaQVNsdWZ0dU45ME8wcjJCamI3RE9VSV9YOFBiVFZCeUFGa002akNLOUNnZHh0WjJFVWhLQzN5bEZ6Nnp5YWlUd3I5OHN6WVFad1dMck15VS1QenlsM0VCZmFJcTVrU1BiY3RHTkh2QW1hWHcteks4eXBVTEhUMnVfN1hyR201VTNR?oc=5",
       "source": "بوابة أخبار اليوم الإلكترونية",
-      "published": "2026-11-26T08:00:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 50
-    },
-    {
-      "id": "021a808e2a99a2f6f939",
-      "title": "إطلاق مسابقة «هاكاثون» لتوظيف الذكاء الاصطناعى - بوابة الأهرام",
-      "link": "https://news.google.com/rss/articles/CBMi9gNBVV95cUxQbDAydTdxSnFtSnZNVHc2WGRkRFRkaHZ1WW9ZT0xmNk5ZSnhaeUNYWHpwWFBXejdCeGNXdWR1aDFwSjlCM3MtdUhHODRWSHhFOHl3Z2JaRW1YWEpMQkJFZ2s4T2xoN0RISi1sOUhvZEtzRXRYZUtZOWdLRnQ0V0x3Qi01RFp0VWxYMC05SUswZmJMYm9BT1dEMmRJNklJekp3TDV6eWM0LWQ4bHRXN3N2NjFDdkluaGNGcHJoNDdNUWt3UFhVODM4dWczeG8tVUJHQ3FTT000TVo3MkI5OTVRYzdfS2ZHb05BdTFJZVZDUTJqU2pHdER0dEtlTHAtQnJ2MXZXX1IzSlhfTTVMc3g2M0RsWlF1QXlVcmsyY0lhNGZlOE9HNVV4ZmtpbEdZNmtyX0xUdFRyZmhDaUh1eVpSVXRTNmZncHdTSWFYSXNZRVdvMUFzUkRMMnp6cXJCcGs3TWU0dFVrY1JyOHF6TlQ3Q0NmazBIaWptNGhJdDJoTXowLXAxNTZRaG0wSDhQMGNmd3ZZMlVVZW9qb19TTTlzZHNtZW5jTUZjYnhkQUtHVmNKNXNfZ2lOTUtZOENWTktwdHVTb3VzUU1ZNUcwS0lvRVQ3WHVkLTBac2ZfaTVNcEp0ZjZvcnV6emVrYmxwWE94VWZmSExB?oc=5",
-      "source": "بوابة الأهرام",
       "published": "2026-11-26T08:00:00.000Z",
       "category": "Hackathon Arabic",
       "score": 50
