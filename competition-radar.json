@@ -1,6 +1,8 @@
 {
-  "generated_at": "2026-12-25T13:54:34.071Z",
-  "failed": [],
+  "generated_at": "2026-12-26T13:13:04.488Z",
+  "failed": [
+    "Hackathon"
+  ],
   "items": [
     {
       "id": "15a71bbc49d9721b0bee",
@@ -12,13 +14,31 @@
       "score": 85
     },
     {
+      "id": "9acacb4939e9b6172651",
+      "title": "\"التعليم العالي\": تحول ابتكارات الطلاب إلى شركات ناشئة و180 منحة ضمن حصاد 2026 - الهيئة الوطنية للإعلام",
+      "link": "https://news.google.com/rss/articles/CBMitgRBVV95cUxOVGd6MnZuM1hiRXA4WnlIY29sOU1YaWVLdEduWWhScDlTZkYzVWs2T1ZhbHdnMmlHb3VnTldHSFhybjM0SWg2UG1DYXNza0NVMldfSEdnNVFhNXpqWjg3WC1jMmpuQUF6MW9JYzk0Q2hkZHA0ZERtVExRNzI3ZXljZDBUUnhuUXZTaEVZeUVENVNJVmp2S05sZVk5N3QxWTJjSDkwUmthNkJ6SG43M2xIVGd1NkVEbXY0Y2ZjcUtwZ1U2Qzl2VHFiS052Rjh1bHJYVDluUGdmb3pjWUZJakJwejRWWVpjeTF6MUdmeU4teXd4dkRVRkpLYzMwYXYyT3VhdmpCWVcwTXU2XzA2ZmFBSTgxM2lzVjMwV3lVOTBhYVNFLU5OVkM3a1FmcW01VllvMlFhNUQzems4aW94OG0tVEF3ejNqTkNsY1pKZGs1ZGh4REtxNnJwSGtNemZjNG9kd19UcTZuU3MyZ0ZZSUpJTkZXSF9aa2piMi12Q0NDRUpSeVJueXQ4WUxHQUltV0c3MkExc0tuNDFpZGRVSFozSk1JR1kybTdkUG5uRmFiYzRjM19xWnRlV0NoaHo1cV90emlsN1hMdEZGZmNTa3ZnYlBDREtiSjdMRVM1MG1tZE5ORVM2TjZBLXV6U3VJS3k0VlJFemNSZm9yTERNQkstYTRXSktuR2JFamZ0S0ZudUt2N1c1OEN2N2VMbzU2cEZZVzZWX05lbTlTMzBnNkRUMnVzN1dUQQ?oc=5",
+      "source": "الهيئة الوطنية للإعلام",
+      "published": "2026-12-26T13:09:00.000Z",
+      "category": "Hackathon Arabic",
+      "score": 80
+    },
+    {
+      "id": "f4c0563d0d675c9f8055",
+      "title": "فريق من جامعة دمياط يتأهل لنهائيات هاكاثون الذكاء الاصطناعي 2026 - خبر صح",
+      "link": "https://news.google.com/rss/articles/CBMi8wNBVV95cUxQWm5yY0kxNXppQWhCMG1YTjNLM3ZWV1ExdFBHMkxJd0c4LUp3cGZIMVNiZVcwdnFMTDgwd240Q3pWZnZUeFlUZ2t4NDlYOThHWXBwVDlIdHQ3YkdzMXUwLW43cVRHOFotQmhGdlphWVBBM2gxbjBqaFZPRm5lbnRBZl9laXJCVUJ5eVRtTE0ySV95VDhwdktsU0ljT2tCdXAwSUtmLUl6ekEwbkRVUmpNQlBYUFg1bEI2VkxCU1BGV0ZZWnRYbEs2cG5qUUZ6QmRoRVZfaXAzc0pGcDBfOFkyUVdTVnFGem5SSHBCN29GUDJuVGp5TnpLWi0tSFpxMmpadFJpWm1pYm1aWVY4MExXOGlyelBFMFY2dmxyUk9OMTZBRTZ4SXVwU3dNUWx1OTVKcW9iSkdnTUNEakRCS3pqbDgzWGhHYnhnMWtETVB2bmZqYm1GSU1pUUVZQmpxVVRacm9ZTjVjcG1hTklhQW5aMTVDTXgwMkxjRmh1ZzVyeDhPNDRHOWQ5Y0g4SWtyZ1dPb09ZMzFHcGlpM0syZDIwV1VqXzBKWGRkdG8xa1JtU2p0cjJ6ZmxPaHAxbGNWNzBEelVIUEJRc3JXQkdUVXdrM1B2eGxYSkhQTkxuQW9nTFNDRUdLdlF0T1Y1MkMzakhKUUpn?oc=5",
+      "source": "خبر صح",
+      "published": "2026-12-25T21:36:08.000Z",
+      "category": "Hackathon Arabic",
+      "score": 80
+    },
+    {
       "id": "ea51aad95ad16c496716",
       "title": "فريق طلابي بجامعة المنصورة الجديدة يتأهل لنهائيات هاكاثون الذكاء الاصطناعي 2026 - موقع في الجامعة",
       "link": "https://news.google.com/rss/articles/CBMiwAJBVV95cUxNdkVkT1lpc0JkV1FZb3ktYmkyUVZjN2hwZXhJb3Z3WW0yd1Aybk05WEEtM2VfLTg2aHBoUDV0UjU5aUxVc2NmRnJ6bEtEYTJDNU13eU1KMnFKTWFWemc5N0VUWnNyb1lGRDN6WVNqQ1oyZEpFamVKeWhEay1yOGhSWmlGUXpBNU9xX3BtQ1lQSGtvcGJtOV9yZkFoNnpES2JpRDJVVTVnSEhSNjdvOE82aHExamdZRVk2MmJmbno0WkhWSFVmazJ3emxlMWRYSlZtcVZ6TVduS3JMUl9fYXZzRjJOTkhpeEJJY3lvX1R6blZaQVhvbHJzTmpyM2pTdGlDWXdLNHJJVWEtMjNEcFphUXpNcDBBMzhuRGwzNExDbk1zV2tFaHdudnZBeFFPT2hnOXlUZTlETlBtdG5od29TTA?oc=5",
       "source": "موقع في الجامعة",
       "published": "2026-12-24T07:59:13.000Z",
       "category": "Hackathon Arabic",
-      "score": 79
+      "score": 78
     },
     {
       "id": "93ffc037b011f3647fd6",
@@ -27,7 +47,16 @@
       "source": "موقع في الجامعة",
       "published": "2026-12-22T12:57:03.000Z",
       "category": "Robotics Arabic",
-      "score": 77
+      "score": 76
+    },
+    {
+      "id": "fd7d0cea042f91721aee",
+      "title": "هاكاثون «مدن مصر» يحوّل مشروعات جامعية إلى 8 شركات ناشئة في الإسكندرية والدلتا - WAYA Media",
+      "link": "https://news.google.com/rss/articles/CBMitgJBVV95cUxOcHJlQlhMVmRxV1cxVFhGSDBwMTBqdlZOcy04RmhNWkowNDRTYUU3aDV1LWo0bUNZTjllN3IwaFFLV0tEYW1ta1pOMkJWVGw2TmhjTi1QRnNtb1ZmNHZaMmR3blF2Rl95MjJtb1JxMlpaSlh0bjlQa2lBTW1QVVVpUUw2eUtDNDkwLVczWWljWTJzcXZTeVlTX2I2Q3ZKLUdRdDRTb1FGbFpTNjVHcXkzRzBQRXNXOF9fdERJMHBRclY4T29uRlVVNlFsN05wZDB6bzhzblB0UVpUaFRDa2hOaXFHM1lDNkxTYzcwZ1U5ZVJXVjNPeDY0SmNXSC05cExvSFhqaFI5c1RBUDVTMnNwaEF0Z18zLXRLeFVoQ2dUZVhNSkRKX2VrUDJQQlN0WU9mTDRXQU93?oc=5",
+      "source": "WAYA Media",
+      "published": "2026-12-22T08:31:28.000Z",
+      "category": "Hackathon Arabic",
+      "score": 76
     },
     {
       "id": "a1a2c21d809641dc763e",
@@ -36,7 +65,7 @@
       "source": "زاد الاردن الاخباري",
       "published": "2026-12-17T11:29:11.000Z",
       "category": "Hackathon Arabic",
-      "score": 72
+      "score": 71
     },
     {
       "id": "461f68ac397b8c62b734",
@@ -45,25 +74,7 @@
       "source": "اليوم السابع",
       "published": "2026-12-15T08:00:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 70
-    },
-    {
-      "id": "6254c145193cd6dcb528",
-      "title": "جامعة عمان العربية تشارك في التحدي الرقمي للذكاء الاصطناعي والأمن السيبراني TBH Hackathon بفريق طلابي متميز - وكالة أنباء سرايا الإخبارية - حرية سقفها السماء",
-      "link": "https://news.google.com/rss/articles/CBMiogRBVV95cUxNNHJRWjN5NTQzTENtV1l4SzZETVR1X0xfNkcwV3JOT1ppbnlCVjRWQ09WS0E4OUlPVGo5dWtEUTFubDZIZnhrOVg3bnh0T3VIbWV3c25mVTk3YWdraDI5ZHNsaFVSVlRnall6ckV5Y0hNSVpFbFdNS2F4WFBIQS1hZU5oTU9yZnJCeUxqb19sbWNzemY5S251Rk5QZUcwTXJKcUF2ZkZSNEZxUEp2WGs0Q25JLUoxY0M0X201QklEZ0M1SWVjREJadkw0Zkk1NkJRbTlnUjl5UGNuOTBaNTI1bjh5V25kczc2dHBFSWZZZzVWZFE4dzVpZE5oME9kVVRMVFRIR3JvOHFVc1RTU09NRXZtaEhDdXdJQmVVUlJqQ0hNS3EwbzFIRjgtV1lSRjdHalg1LWVDTmdFNXFMX0pYdW0zLUxEdkwxUTlGYUNQWFVHWUhpVWw5dTN3ZW1Tdmx6b0V3dHRkdExLU2llaHhFZmtrX04yampHUVBZQkJGNmpVcXVXak1FV2J3U2ZhblZ5SDRrei1oTFVJMHM3WnpDSUdaaXpLbmN3c2RxNFA4YmdZR0wtQmNUOVlxdFEzOHMzckJaQ3FpVWNLNmNydUU0X0tvakRjVUdhSFdoWUNsRlJzYnZSeWJkM0RWWTBuY3NNZmpvaUFoSUo1Z2tXLXNGYm54cXYwMkstU3JIby10S3dVNmp5MTcxNFdmZ0t4U0RXc0E?oc=5",
-      "source": "وكالة أنباء سرايا الإخبارية - حرية سقفها السماء",
-      "published": "2026-12-12T08:00:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 67
-    },
-    {
-      "id": "f8b4706003357f82e7a7",
-      "title": "جامعة قناة السويس تعلن الفائزين في «هاكاثون مدن مصر».. 300 ألف جنيه منحًا لتمويل 5 مشروعات ابتكارية - بوابة روز اليوسف",
-      "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9OdUczUWZ2aFIyNE02YVlBRG5SQW1KRnNVU1lFMHdtMnE5Qnhna29BM1lNQ0J3cGJ6d1V0Qkx5ekQzcEtZeEhLOVVueVNvUQ?oc=5",
-      "source": "بوابة روز اليوسف",
-      "published": "2026-12-06T08:00:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 65
+      "score": 69
     },
     {
       "id": "5d87494f99e933ac100d",
@@ -71,15 +82,6 @@
       "link": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTE1XSU9LVWgxLWNYSDU2X3VpSG1TMzFvVWdGVlhlSkZCUFplT0ZDWFd6YzVVX3k3dEtNQzFfLWNqSnBJNVnSAYAFQVVfeXFMTXkyQThOTjFQMXRnaHU0YWVpQl9kbmUxVW0zM2dEYWdJRWhVOHdFdFh2Z21aUElxY0NTMEwtOW85a0pCSk1ERS1LeVZMR1NSS1E4Y0prZmhOZ1FzdjY3UTEzSFpGSnk3SS1IYWFMZjQ5SHVVajU5a1h1MlI1anB2NHpDcnFpaEpEN3hwN19wbVVGcEhUUklrNHJoeTNUUXBFYlo5UElTRGU0U2xmbTFBQ2NRZUwtandkaHVyV2h0TnN3TzVmQlpmSmt4QTBkb2dIY1lHbC0yNHh5ZzJlN1ZIWFpFWlJ6cjQ1a0xPMzMya2dpT0NyaHRnY3Jfb2NqUEF1bUxrODlXYnNfS285X3dQVU1EaTh3eDhIVTFKU1kxU1ZWTHVBbzhqUU1nUERLa3QydTJmLXh4Uk9OMGEyd0JCSC0zY2pYOERIOTNvUUhub2c0WlM4OG9kaDEySHlrXzEyd0F1Y19uVUxFZG9OSDRHWHF5YTQ1OW94akRxMTl5V09kOV9xWGl1V3U1OTZIVzhwWFZhT0xLbWEwZHVhbGwwdkUwcEVJOHV3QzVUaFUyVlg5TFFhd3NjU1J5WXE1RGY5eUhYOXJQN3BOMlRlNktxZWNXd3YxRkRNZ20tbUh3WS1idVhWTGxqb1JUYlhubmtNYWJub2g5STJyNmdnVDJ0ajdxQml2cGRkSDZzODQ2RUd4UjBkVmgyWVVEbGdMdVkyU0piOGVKRFIzRkY3YzRDWHdneFJwRFhNemxOakl0N1pHTzk4dmxRR1JsNk9HOVVlYklyMGNQNTRCbUtrSl9aU1lnVjUwb3VjWVBKd2lNeFVFeVhaOEk2WktDdWRGMUpfeg?oc=5",
       "source": "اليوم السابع",
       "published": "2026-12-02T08:00:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 65
-    },
-    {
-      "id": "cde46020cdc47f79d707",
-      "title": "جامعة الزرقاء تحصد المركز الأول في مسابقة Future Health Impact Hackathon - وكالة عمون الاخبارية",
-      "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5oWUpudGxyMVNZdEU0aEtXckVGaDhkYk1qUVZlNWtVX3V0b1R3aG00LUNjZ0dqZF9KU1BxSjR5OHBad2JGSUVjZG0wNUZFQ0VIeFkw?oc=5",
-      "source": "وكالة عمون الاخبارية",
-      "published": "2026-11-26T08:26:34.000Z",
       "category": "Hackathon Arabic",
       "score": 65
     },
@@ -129,15 +131,6 @@
       "score": 65
     },
     {
-      "id": "af264602ed2e601ba5f9",
-      "title": "طلاب جامعة اللوتس يحصدون المركز الأول في هاكاثون «TechNation» بالمنيا وأسيوط - موقع في الجامعة",
-      "link": "https://news.google.com/rss/articles/CBMiwAJBVV95cUxPV054TVRLTHFZYnpOYW13dUx1aFJXVnB5VkgwTDQwTFZQVVNoLXAtd0dzdDg0MzhETEJ3Mzd0NUNyVFgtTm14SXEwLXQxc2NzM25jcC1sV1hpRmk4aDh0ZkVtb19jRDlvWmV1SVpUbC1zMVNCVmlqUUxreVR0MVRLT3RWNkVKZXFGYURiZVB2TzNSMWp5TmNVRDdqbXJkQmJXdzdwcjZ1Z1lOamVMTnNRM0J3UkU2bGZsTjFrVGVPTWxpNGk3bFplbHJkazFXcmVIS0RObml4LUtaV0ViVFhZZDBoRmxUNWNSdHhiRVRSOWkzU0Q2czNjN1lfRW8yUTRzRmE5aXR2Mk9EeFh1d3F5OTBZTS1GcXVSc2F1Mzg5NTdDbGxTaDVaV1Nsb252X2NKaTFTYzJCSXlJTFgtM0lEeQ?oc=5",
-      "source": "موقع في الجامعة",
-      "published": "2026-11-21T09:49:27.000Z",
-      "category": "Hackathon Arabic",
-      "score": 65
-    },
-    {
       "id": "a792a360dbcc13c3093b",
       "title": "جامعة القاهرة تعلن غدا نتائج هاكاثون الذكاء الاصطناعى ومسابقة مشروعات التخرج - اليوم السابع",
       "link": "https://news.google.com/rss/articles/CBMixwRBVV95cUxPejNfLWxESDM1dS04Rzd1QVlDR2FTZFdLU3JRLXpsaWNfeGtCSXdaMHZsd256THRHbWJVVFpEbDRxa09Sb2xMUjc5Z25vLWo1Y2pIUU4zN0dSNjBuVW9vWWdkZ1NBdWVvT2Y4aDRiRnVjSDkxVWJCSzB6UG9Mbk83d2lFSFdBZnpDMllobDJ2OVlTNV91WDhYRWlidnFrTE5JWFhwOU01VTZvOVJPRmk4QWhTa00zMHFObDR1YkRWbEtBTTNnQmhqUjRVSXhjQjZUaWZpZmFZc2FkZWZ6M2ZmQlNiM0JnM25qU19xRFhWcFhfdXc0REJ6enYwTFJXUWQyV1lGaUhKMFNYY0ttVE11S1pYMmVHRVVKWFkxajlIN2V3VXNsVE41SUdscUpXWmNMdldNQmNBcmI1dXItdW9vanVOTDBXRmQxeXcycnphYnVBc2ZLTjM0cWd4ZzdrRWg5Q1dzR29BUjFxVXNmU3FfTTQ4TnZ5bGJHZkVxNVBhQm9uSGZXem56bkxjMi1KMkNNQUlqbEUzWjY5OHdoclg3RFFhc29UTUtUSE5Ed0Y5WUliSnJnLVlmdFdLTEdlc3AxRmdGd3I3MDM0VDgybGx5ZDFXSHkxMFZxbHFLQWoteXpHWlAxNDRkU0Z3WTNUQmJzXzQ0d2htNTdpRFdPQ3NqVmxyZ2x6aVVtejhKNFE2eEt1eU11NXMtTDM2SmN2c1FDOFhvb2xXMklPU3pFS1hpOVQ5cEVkNjRDSkJIeEVXejRHUDZaRHlV0gHCBEFVX3lxTE9BXzBWMHAyY3Q0VDRZVWZ1LTZZNk5EbjEzbkpobjQzQV8tZmpJWTRTOWxBT1ZKU1gxQmthVldPUUtRcmdKTzA2VWwxLWZLeEJMMUl4SHZMOWNCRnZIWXAzMjJucUNfalhpVFIxbG5GVlUtM0N6MXJUeFc2THdzdllqM0dlaTNDN3QwUkhEZHBSQV9OYW9ZRldUUlVaeWFabmpxbldkQnpKYnlpNFV6V3FNYVkyem03cUhkQUVfNEdodngtRmVaLXBDUUJuc2NsY2o2RlJHSnN0NEJkQmpPc2s0LXIyaEc5TGZRMmpoalVZd09VaUZNUVV6RzNiOWNpcl9TQnF4cWl2U1F3WUVtaTBUa19Oel9Xa0VHMzh0SWdleUtib2hHaUVSQ1labDhXV0taYUZXTlVoNzBORXpTNTRjeGdGN2tHWlhmdWR0NUZER1RxbENSdUNRM2lUYUV5elRXWHMtdXZ5WXZtcjZPQWpoLVljRG0tQVFfWWNBV3lUNUowR1RkM0pET0xKSzFFemN2bUZfQkU5NVFkdlpUaHNwbk1VU0FnbF92TlVQSUZHWDU2Zkc1bzREc05tMEJ4N1g3LUE0VFBNSzZFZXpwVENZRFVRUl8yakpJTXVtQnNSYzZOeFhSYUxZdHNzamRCUmY4NWhOOWd2dWgyWDIxXzFnYVo1OFI5a0tOa3h3d0pRekZHRVhZOUw4TVFPVHJQc3U0Y0tqMnpiQXFmMzFRYXVuNUotX01jSmdvbUNLckRNWkdR?oc=5",
@@ -156,13 +149,13 @@
       "score": 65
     },
     {
-      "id": "587472d9adf0cf86e17b",
-      "title": "مصر تتقدم إلى المركز 83 عالميا بمؤشر الابتكار وتحصد 5 ميداليات دولية في 2026 - مقالات نيوز -",
-      "link": "https://news.google.com/rss/articles/CBMiQkFVX3lxTFBWTS12cDVibURCOWw3dGp4ajI3bThUbERBT3ZUSjV3VVVZSTJyZWJ0SktKY0FSZFVTN19tOTZvckltdw?oc=5",
-      "source": "مقالات نيوز -",
-      "published": "2026-12-24T10:24:07.000Z",
+      "id": "7d8e20f2ef72dfa986ae",
+      "title": "الهاشمية تحصد جائزة هاكاثون البنك المركزي للذكاء الاصطناعي - وكالة الانباء الاردنية",
+      "link": "https://news.google.com/rss/articles/CBMi_wNBVV95cUxOTVRNOGIzS2FlNWREU3Jha2tQSklGUVlmSE5hMkp5UnZjM0NTQXlJbWpwTGZGSmZ3Mmt2bmRkZktPaEUzX0tjZC1BYjdfb2tfZ3hNOUhXNEZxdlRYMVItQmZBWWxwZ1Y2OXNLTzFLTW5xcE90ZFZBNXR1R0lhbVduUjdQVWgwXzVvcVZfWFhUc3hQaXVTYWNCUV9pWl9wU1JoUjlMYlNGd3duU0phdUM0ei0wajNNaC1zNmtKWFpUekFSZl9WbEtmNFgwa3BHenlMVHZKclB5bDVmbFo4cjhsd3F0WnBSc2xYb09RYVg4cWx2V21ienRvdTBRaTZPZ21ZN0d5RjhiUHgyLWJwcTVBZFZwTTZPNXpDRkVzVEh0M3A2R2w4aVRsclJTVmFXVi1mcS1BbXB6cTlXOVFkRkVZTW9LLURsbElHOVBmSnJGdHJ1S1V1bXI1TlBSRFktdldfcDI5Y0RHblN4NTRFek5mMjFhYlNhcmJZNFM3SGE5aWU2MWYwMFFQVlJWc1k3MEhVVEhmS2JvYkxvVWpkbjRscnNwRlk3MDRBaU95SEN1QzRrbDJTWGRFaEJJVk05YWtKQXhrYnB1bWZLc01fdnNEUnFWd0lyMTBqMEVSUXVYU0YzbTlKTnNYY25GZENZa0VOenB3SUtlbVhpUmR1SjIw?oc=5",
+      "source": "وكالة الانباء الاردنية",
+      "published": "2026-12-02T08:00:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 64
+      "score": 50
     },
     {
       "id": "4a1b941ba0c273b6ec50",
@@ -170,15 +163,6 @@
       "link": "https://news.google.com/rss/articles/CBMiqgJBVV95cUxNa3N0T2g4QUw0VUpxRm1pTnk4eHFtdF8xLUVWM2xqSHI1RXI2aU82dkN3dVhXalN1UVBmN1EyNjBUbktEVU1Zczg1ZXpuYjN3WEFJTnlod3p1b0NJb2pkZGpsNVFmSWMweExUa2hUWGttWWtHUWZnY1d5Z0hhVzBPSXhJalFCMllSZExRWnZvckVpaElWTmxLb0UzTjBIaFlQaldWSVFhWG9TNUJVY2NfazlwZ1NrUlBOR1NmMm1GNDZZVmp2S1ZBczlQek9yRks1aU10R2x0LXFVeFpmemJFT1NWUVVHVGpEUkw2dEVvLS1pdHNkdXg4Vm9EaDBBR2NsWUd4NW1UcUZLMkFhaUpWQzVaVWY4S3FUMkkyRkZ4b1k2TnNSOHpxYkFn?oc=5",
       "source": "waya.media",
       "published": "2026-12-01T08:00:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 50
-    },
-    {
-      "id": "d87118c9ea8c6aceea37",
-      "title": "المالية والاتصالات تطلقان هاكاثون الذكاء الاصطناعي لتطوير الخدمات الحكومية | إنفوجراف - بوابة الأهرام",
-      "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBMMTVyQ0h5R3FvRGltUXB4ZlJfNTFBOF9ROTdBaE1qXzU0SE9pVHBSSVJaS2ZNMnRralZpdzJoc1R3UGpUS09pSVh6WlpBck9xX1h1U2J3?oc=5",
-      "source": "بوابة الأهرام",
-      "published": "2026-11-25T08:00:00.000Z",
       "category": "Hackathon Arabic",
       "score": 50
     },
