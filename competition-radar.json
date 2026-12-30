@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T15:05:39.491Z",
+  "generated_at": "2026-12-30T14:25:23.698Z",
   "failed": [],
   "items": [
     {
@@ -9,7 +9,7 @@
       "source": "بوابة التكنولوجيا المالية",
       "published": "2026-12-27T14:17:42.000Z",
       "category": "Robotics Arabic",
-      "score": 78
+      "score": 77
     },
     {
       "id": "cd496f95b3c596f6c0d9",
@@ -18,7 +18,7 @@
       "source": "اليوم السابع",
       "published": "2026-12-27T09:14:00.000Z",
       "category": "Robotics Arabic",
-      "score": 78
+      "score": 77
     },
     {
       "id": "8f6246bd3ee838ae9453",
@@ -27,7 +27,7 @@
       "source": "خبر صح",
       "published": "2026-12-26T13:52:47.000Z",
       "category": "Hackathon Arabic",
-      "score": 77
+      "score": 76
     },
     {
       "id": "9acacb4939e9b6172651",
@@ -36,7 +36,7 @@
       "source": "الهيئة الوطنية للإعلام",
       "published": "2026-12-26T13:09:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 77
+      "score": 76
     },
     {
       "id": "f4c0563d0d675c9f8055",
@@ -45,7 +45,7 @@
       "source": "خبر صح",
       "published": "2026-12-25T21:36:08.000Z",
       "category": "Hackathon Arabic",
-      "score": 77
+      "score": 76
     },
     {
       "id": "93ffc037b011f3647fd6",
@@ -54,7 +54,16 @@
       "source": "موقع في الجامعة",
       "published": "2026-12-22T12:57:03.000Z",
       "category": "Robotics Arabic",
-      "score": 73
+      "score": 72
+    },
+    {
+      "id": "461f68ac397b8c62b734",
+      "title": "روبوت لمكافحة الحرائق.. ابتكار طلابي يمنح جامعة أسيوط الأهلية صدارة هاكاثون تكنولوجي - اليوم السابع",
+      "link": "https://news.google.com/rss/articles/CBMipwRBVV95cUxQbTNCb0JzTThuNmQyRTE4bkxLOXpLREFpY2FzVkV0VEFHZGVuTmxLSjlWbXpScElxSTVvcnFrTTRIVm4wOUpJUE1qdjlDQXV2V1VTaldJYlJrWkU0X0FqSHdYUFRBTnJtQnc0WkViQjJ4ajQ4b2R3VGRMeHFJQVFwTE9sQXNQUjZSU000MHhvcTB6eTNvUzlYUTM1eEpmaUFuM3JqbkUtUzY2RExNT1ZjWDNRYW11QmJiTnJnMFBqMEhZVVB2eTVMRUpvWlduR2ZBU1ZVM1J6OTFpUkdTUll4bUg3NE83VHFsS2YxaW94eUpFR084bE4wd0xENFc1cGpyWm5RbmFTY2ozSlRTQ1FxTXVKVGFUQk1yMUM5aHpXUER2Q3VNR24wZ1d5c3k4blg0eXhTeUQ1cDR5Rnp4LXdVOW5kWFhOaXZXREQ2VVl1V0MyWHhrbkNmOWtlblJ4ZDk1V1BpR0pLTkx3bWs5UXFwN1JOdHY0VG5YbEdyZi1uUi1NTWpJWWdodzVDLXlEZHA2WUVPbzlkdUROMEFrUTBHVy1iUkFVLWZXUnMyZkkzT0ptZDRvTEFOSTVSWVpwUGxydDlCWXNHMlBQRF9qbDhuUG9XWlNkUXd2VVhEeU1RV3VXWUdsbGNVXzVseXFtYnM0dEtoNVVTVGd1bFlpNmhIeXNOZG1TQm5TU2hLMnp5dkVPUGw5VHJKSGsyaXZPVGVQeW84UjZLNNIBogRBVV95cUxQMzhrWE9CYnp1d0NMSEtnSkl2SnZ3cE1fODZSMWdmZnJPTFQ2YkQwb2RCSmlDdThqTlVKMUx6ZlhFNzhJV1Rmek81QlJJZS1fTWVEV1FnUEJ5RFhPTEZfOTBjLUp5My1vNmlTLVFpYnFPUkFiYS01VXBOZkxCTGVBRFg3VkhhY0tqTVU4MTVIUV9IRURKajVhX29YMGdEdWZkWVNnVmdyd05hOVphd1hwMVo0UlNDenJkUDhzTEYxZEdvczBMOFZpbk9TUmtIOTFqeVVjOEtIZGYxZjdiZzVNRWFiYzlhc0s1WE5hMzhXdXZncklYbXZoRXFvZTd0VTdpQ0thSEpoa0I1QXZfUVVmR2lUTWJWNjZ0em9GanZSN3VZM2g0aXAtZ1hKMFpaZHR2aVRPR3A4VVNOaGF1ck9YU3J6Q2dVY0doVU9aSi13RmtGdXhiSmx1d3kzb2RjTDNXeG5jdFNqeDcyNUtWZ095dmlmUjJISTR4MTJNbUNuaWtYb1ladTRQZ1dhc29IRzVVWl8wTzF1UTVrRnAxbFhBTGMxWEw1NFRwdENSbkxjTGNGVzdHaV9QaGFKWTFyd3ZNaXJ0ZzRyMVNJTGRlTmRzYm1uendLV050S0ZFdm83cldnajIzNHdsbzNUNlhVUXlmeXFvR1oxb2pzUzJfVkVMTk1TeEdXYVl4SXl4RTBFZFhJeTRya3dhSWVqSDEyLUhyNVE?oc=5",
+      "source": "اليوم السابع",
+      "published": "2026-12-15T08:00:00.000Z",
+      "category": "Hackathon Arabic",
+      "score": 65
     },
     {
       "id": "5d87494f99e933ac100d",
@@ -126,16 +135,7 @@
       "source": "الهيئة الوطنية للإعلام",
       "published": "2026-12-26T19:56:00.000Z",
       "category": "Hackathon Arabic",
-      "score": 63
-    },
-    {
-      "id": "7d8e20f2ef72dfa986ae",
-      "title": "الهاشمية تحصد جائزة هاكاثون البنك المركزي للذكاء الاصطناعي - وكالة الانباء الاردنية",
-      "link": "https://news.google.com/rss/articles/CBMi_wNBVV95cUxOTVRNOGIzS2FlNWREU3Jha2tQSklGUVlmSE5hMkp5UnZjM0NTQXlJbWpwTGZGSmZ3Mmt2bmRkZktPaEUzX0tjZC1BYjdfb2tfZ3hNOUhXNEZxdlRYMVItQmZBWWxwZ1Y2OXNLTzFLTW5xcE90ZFZBNXR1R0lhbVduUjdQVWgwXzVvcVZfWFhUc3hQaXVTYWNCUV9pWl9wU1JoUjlMYlNGd3duU0phdUM0ei0wajNNaC1zNmtKWFpUekFSZl9WbEtmNFgwa3BHenlMVHZKclB5bDVmbFo4cjhsd3F0WnBSc2xYb09RYVg4cWx2V21ienRvdTBRaTZPZ21ZN0d5RjhiUHgyLWJwcTVBZFZwTTZPNXpDRkVzVEh0M3A2R2w4aVRsclJTVmFXVi1mcS1BbXB6cTlXOVFkRkVZTW9LLURsbElHOVBmSnJGdHJ1S1V1bXI1TlBSRFktdldfcDI5Y0RHblN4NTRFek5mMjFhYlNhcmJZNFM3SGE5aWU2MWYwMFFQVlJWc1k3MEhVVEhmS2JvYkxvVWpkbjRscnNwRlk3MDRBaU95SEN1QzRrbDJTWGRFaEJJVk05YWtKQXhrYnB1bWZLc01fdnNEUnFWd0lyMTBqMEVSUXVYU0YzbTlKTnNYY25GZENZa0VOenB3SUtlbVhpUmR1SjIw?oc=5",
-      "source": "وكالة الانباء الاردنية",
-      "published": "2026-12-02T08:00:00.000Z",
-      "category": "Hackathon Arabic",
-      "score": 50
+      "score": 62
     },
     {
       "id": "4a1b941ba0c273b6ec50",
